@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LIB.SYS">
+  <title>Sozlamalar — LIB.SYS</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/tailwind.css">
+  <link rel="stylesheet" href="assets/css/app-shell.css">
+  <link rel="stylesheet" href="assets/css/lib.css">
+  <script src="assets/js/core.js"></script>
+  <script src="assets/js/shell.js"></script>
+  <script defer src="assets/js/app-shell.js"></script>
+</head>
+<body class="bg-slate-100 flex min-h-screen lg:h-screen overflow-x-hidden lg:overflow-hidden text-gray-800" data-page-title="Sozlamalar">
+
+  <div data-app-sidebar></div>
+
+  <main data-app-main class="flex-1 p-4 sm:p-6 lg:p-10 overflow-y-auto custom-scroll">
+    <header class="mb-6">
+      <h2 class="text-3xl font-black italic text-gray-800 uppercase tracking-tight">Sozlamalar</h2>
+      <p class="text-gray-400 font-bold uppercase text-[10px] tracking-[0.25em] mt-1">Faqat administrator uchun</p>
+    </header>
+
+    <nav id="tabs" class="flex flex-wrap gap-2 mb-8" aria-label="Bo'limlar">
+      <button type="button" data-tab="admin" class="px-5 py-2.5 rounded-xl text-sm font-bold transition"><i class="fa-solid fa-user-shield mr-2"></i>Admin hisobi</button>
+      <button type="button" data-tab="staff" class="px-5 py-2.5 rounded-xl text-sm font-bold transition"><i class="fa-solid fa-user-tie mr-2"></i>Xodimlar</button>
+      <button type="button" data-tab="students" class="px-5 py-2.5 rounded-xl text-sm font-bold transition"><i class="fa-solid fa-user-graduate mr-2"></i>O'quvchi hisoblari</button>
+      <button type="button" data-tab="log" class="px-5 py-2.5 rounded-xl text-sm font-bold transition"><i class="fa-solid fa-clock-rotate-left mr-2"></i>Kirishlar tarixi</button>
+      <button type="button" data-tab="backup" class="px-5 py-2.5 rounded-xl text-sm font-bold transition"><i class="fa-solid fa-box-archive mr-2"></i>Zaxira nusxa</button>
+    </nav>
+
+    <!-- ADMIN -->
+    <section id="tab-admin" class="max-w-xl">
+      <form id="adminForm" class="bg-white p-8 rounded-[32px] border shadow-sm space-y-4" novalidate>
+        <h3 class="font-black text-lg">Administrator login va paroli</h3>
+        <p class="text-sm text-gray-500">Bu hisob hamma narsani boshqaradi. Xodimlar sozlamalarni ko'rmaydi.</p>
+        <label class="block"><span class="text-[10px] font-black uppercase text-gray-400 ml-2">Login</span>
+          <input type="text" id="aLogin" autocomplete="off" class="w-full mt-1 p-4 bg-gray-50 border rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 font-bold"></label>
+        <label class="block"><span class="text-[10px] font-black uppercase text-gray-400 ml-2">Parol</span>
+          <span class="relative block"><input type="password" id="aPass" autocomplete="new-password" class="w-full mt-1 p-4 pr-14 bg-gray-50 border rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 font-bold secret">
+          <button type="button" id="aEye" aria-label="Parolni ko'rsatish" class="absolute right-2 top-1/2 -translate-y-1/2 mt-0.5 w-10 h-10 text-gray-400 hover:text-blue-600"><i class="fa-regular fa-eye"></i></button></span></label>
+        <p id="aMsg" class="text-sm font-bold min-h-5"></p>
+        <button type="submit" class="w-full py-4 bg-[#1e2937] text-white rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-black transition shadow-lg">Saqlash</button>
+      </form>
+    </section>
+
+    <!-- XODIMLAR -->
+    <section id="tab-staff" class="hidden">
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+        <form id="staffForm" class="bg-blue-600 p-8 rounded-[36px] text-white shadow-xl space-y-4 self-start" novalidate>
+          <h3 id="staffFormTitle" class="font-black uppercase text-[11px] tracking-[0.2em]"><i class="fa-solid fa-user-plus mr-2"></i>Xodim qo'shish</h3>
+          <p class="text-xs text-blue-100">Xodim kutubxona boshqaruvi va elektron kutubxonada ishlaydi, lekin sozlamalar va parollarni ko'rmaydi.</p>
+          <input type="hidden" id="sId">
+          <label class="block"><span class="text-[10px] font-bold uppercase ml-2 opacity-80">Ism familiya</span>
+            <input type="text" id="sName" maxlength="80" class="w-full mt-1 p-4 bg-white text-gray-800 rounded-2xl outline-none font-bold"></label>
+          <label class="block"><span class="text-[10px] font-bold uppercase ml-2 opacity-80">Login</span>
+            <input type="text" id="sLogin" maxlength="30" autocapitalize="none" autocomplete="off" class="w-full mt-1 p-4 bg-white text-gray-800 rounded-2xl outline-none font-bold secret"></label>
+          <label class="block"><span class="text-[10px] font-bold uppercase ml-2 opacity-80">Parol</span>
+            <span class="flex gap-2 mt-1"><input type="text" id="sPass" maxlength="40" autocomplete="off" class="flex-1 min-w-0 p-4 bg-white text-red-600 rounded-2xl outline-none font-bold secret tracking-widest">
+            <button type="button" id="sGen" title="Parol yaratish" aria-label="Parol yaratish" class="px-4 bg-white/20 hover:bg-white/30 rounded-2xl"><i class="fa-solid fa-wand-magic-sparkles"></i></button></span></label>
+          <p id="sMsg" class="text-sm font-bold min-h-5 text-amber-200"></p>
+          <div class="flex gap-2 pt-2">
+            <button type="submit" id="sSave" class="flex-1 py-4 bg-[#1e2937] text-white rounded-2xl font-black uppercase text-[10px] tracking-widest hover:bg-black transition shadow-xl">Saqlash</button>
+            <button type="button" id="sCancel" class="hidden py-4 px-6 bg-red-500 text-white rounded-2xl font-black hover:bg-red-600 transition" aria-label="Bekor qilish"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        </form>
+        <div class="xl:col-span-2">
+          <div class="flex items-center justify-between mb-6"><h3 class="text-xl font-black italic uppercase">Xodimlar login-parollari</h3><span id="sCount" class="bg-white border px-4 py-1.5 rounded-full font-black text-xs text-blue-600">0 ta</span></div>
+          <div id="staffGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- O'QUVCHILAR -->
+    <section id="tab-students" class="hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+        <input type="search" id="stSearch" placeholder="Ism, sinf yoki login bo'yicha..." aria-label="Qidirish" class="w-full sm:w-80 px-5 py-3 bg-white border rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium">
+        <div class="flex items-center gap-3"><span id="stCount" class="bg-white border px-4 py-1.5 rounded-full font-black text-xs text-blue-600">0 ta</span>
+        <a href="oquvchilar.html" class="text-sm font-bold text-blue-600 hover:underline">O'quvchi qo'shish <i class="fa-solid fa-arrow-right"></i></a></div>
+      </div>
+      <div class="bg-white rounded-[28px] border shadow-sm overflow-hidden app-table-wrap">
+        <table class="w-full text-left">
+          <thead><tr class="bg-gray-50 text-[10px] font-black uppercase text-gray-400 border-b">
+            <th class="px-5 py-4">O'quvchi</th><th class="px-5 py-4">Sinf</th><th class="px-5 py-4">Login</th><th class="px-5 py-4">Parol</th><th class="px-5 py-4">Ball</th><th class="px-5 py-4">Oxirgi kirish</th><th class="px-5 py-4 text-right"></th></tr></thead>
+          <tbody id="stBody" class="divide-y text-sm font-medium"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TARIX -->
+    <section id="tab-log" class="hidden">
+      <div class="flex items-center justify-between mb-5"><p class="text-sm text-gray-500">Oxirgi 300 ta kirish urinishi (muvaffaqiyatli va xato).</p>
+        <button type="button" id="logClear" class="text-sm font-bold text-red-500 hover:underline">Tarixni tozalash</button></div>
+      <div class="bg-white rounded-[28px] border shadow-sm overflow-hidden app-table-wrap">
+        <table class="w-full text-left">
+          <thead><tr class="bg-gray-50 text-[10px] font-black uppercase text-gray-400 border-b"><th class="px-5 py-4">Vaqt</th><th class="px-5 py-4">Foydalanuvchi</th><th class="px-5 py-4">Rol</th><th class="px-5 py-4">Natija</th></tr></thead>
+          <tbody id="logBody" class="divide-y text-sm font-medium"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ZAXIRA -->
+    <section id="tab-backup" class="hidden max-w-2xl space-y-5">
+      <div class="bg-white p-8 rounded-[32px] border shadow-sm">
+        <h3 class="font-black text-lg mb-2">Zaxira nusxa olish</h3>
+        <p class="text-sm text-gray-500 mb-5">Barcha ma'lumotlar (kitoblar, sinflar, hisoblar, ballar, tarix) bitta faylga yuklab olinadi. Ma'lumotlar shu brauzerda saqlanadi, shuning uchun muntazam nusxa oling.</p>
+        <button type="button" id="exportBtn" class="px-6 py-3 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700"><i class="fa-solid fa-download mr-2"></i>Zaxirani yuklab olish</button>
+      </div>
+      <div class="bg-white p-8 rounded-[32px] border shadow-sm">
+        <h3 class="font-black text-lg mb-2">Zaxiradan tiklash</h3>
+        <p class="text-sm text-gray-500 mb-5">Fayl tanlansa, hozirgi barcha ma'lumotlar o'chib, fayldagilar bilan almashadi. Boshqa kompyuterga ko'chirish uchun ham shu usul.</p>
+        <label class="inline-block px-6 py-3 bg-gray-100 rounded-2xl font-bold hover:bg-gray-200 cursor-pointer"><i class="fa-solid fa-upload mr-2"></i>Fayl tanlash<input type="file" id="importFile" accept="application/json,.json" class="hidden"></label>
+        <p id="importMsg" class="text-sm font-bold mt-4"></p>
+      </div>
+    </section>
+  </main>
+
+<script>
+  const ME = Shell.mount('sozlamalar', ['admin']);
+  if (!ME) throw new Error('redirect');
+  const esc = Core.esc, K = Core.K, $ = id => document.getElementById(id);
+  const fmt = t => t ? new Date(t).toLocaleString('uz-UZ', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) : '—';
+  const say = (el, msg, ok) => { el.textContent = msg; el.className = el.className.replace(/\btext-(red|emerald)-\d+\b/g, '') + (ok ? ' text-emerald-600' : ' text-red-500'); };
+
+  /* Bo'limlar */
+  let tab = (location.hash || '#admin').slice(1);
+  function showTab(t) {
+    if (!$('tab-' + t)) t = 'admin';
+    tab = t; history.replaceState(null, '', '#' + t);
+    document.querySelectorAll('#tabs button').forEach(b => {
+      b.className = 'px-5 py-2.5 rounded-xl text-sm font-bold transition ' + (b.dataset.tab === t ? 'bg-blue-600 text-white shadow-lg shadow-blue-200' : 'bg-white text-gray-600 hover:bg-blue-50');
+    });
+    ['admin', 'staff', 'students', 'log', 'backup'].forEach(x => $('tab-' + x).classList.toggle('hidden', x !== t));
+    if (t === 'staff') renderStaff(); if (t === 'students') renderStudents(); if (t === 'log') renderLog();
+  }
+  $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
+
+  /* Admin */
+  const ad = Core.adminCreds(); $('aLogin').value = ad.login; $('aPass').value = ad.pass;
+  $('aEye').addEventListener('click', () => {
+    const show = $('aPass').type === 'password'; $('aPass').type = show ? 'text' : 'password';
+    $('aEye').innerHTML = '<i class="fa-regular fa-eye' + (show ? '-slash' : '') + '"></i>';
+  });
+  $('adminForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const login = $('aLogin').value.trim(), pass = $('aPass').value;
+    if (login.length < 3) return say($('aMsg'), 'Login kamida 3 ta belgi bo\'lsin.');
+    if (pass.length < 6) return say($('aMsg'), 'Parol kamida 6 ta belgi bo\'lsin.');
+    if (Core.loginTaken(login, { admin: true })) return say($('aMsg'), 'Bu login boshqa foydalanuvchida bor.');
+    localStorage.setItem(K.adminLogin, login); localStorage.setItem(K.adminPass, pass);
+    Core.auth.refreshAdminSession(); say($('aMsg'), 'Saqlandi. Keyingi kirishda yangi login va paroldan foydalaning.', true);
+  });
+
+  /* Xodimlar */
+  const staff = () => Core.staff();
+  function resetStaffForm() {
+    ['sId', 'sName', 'sLogin', 'sPass'].forEach(i => $(i).value = '');
+    $('staffFormTitle').innerHTML = '<i class="fa-solid fa-user-plus mr-2"></i>Xodim qo\'shish';
+    $('sCancel').classList.add('hidden'); $('sMsg').textContent = '';
+  }
+  function renderStaff() {
+    const list = staff(); $('sCount').textContent = list.length + ' ta';
+    $('staffGrid').innerHTML = list.map(u => `
+      <div class="bg-white p-6 rounded-[30px] border shadow-sm relative hover:border-blue-400 transition">
+        <div class="flex items-center gap-4 mb-4 pr-16">
+          <div class="w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-2xl font-black">${esc((u.name || '?')[0])}</div>
+          <div class="min-w-0"><h4 class="font-black text-gray-800 leading-tight truncate">${esc(u.name)}</h4>
+            <p class="text-[11px] font-bold text-blue-500">Login: <span class="secret">${esc(u.email)}</span></p></div>
+        </div>
+        <div class="bg-slate-50 p-4 rounded-2xl border border-dashed border-gray-200">
+          <p class="text-[9px] font-black text-gray-400 uppercase mb-1 tracking-widest">Parol</p>
+          <code class="secret text-sm font-black text-red-500 tracking-[0.15em] break-all">${esc(u.pass)}</code></div>
+        <p class="text-[11px] text-gray-400 font-medium mt-3">Oxirgi kirish: ${fmt(u.lastLogin)}</p>
+        <div class="absolute top-5 right-5 flex gap-3">
+          <button type="button" data-copy-staff="${esc(u.id)}" aria-label="Nusxalash" class="text-gray-300 hover:text-gray-600"><i class="fa-regular fa-copy text-lg"></i></button>
+          <button type="button" data-edit-staff="${esc(u.id)}" aria-label="Tahrirlash" class="text-blue-300 hover:text-blue-600"><i class="fa-solid fa-pen-to-square text-lg"></i></button>
+          <button type="button" data-del-staff="${esc(u.id)}" aria-label="O'chirish" class="text-gray-300 hover:text-red-500"><i class="fa-solid fa-circle-xmark text-lg"></i></button>
+        </div>
+      </div>`).join('') || '<p class="text-gray-400 md:col-span-2">Hali xodim qo\'shilmagan. Chapdagi shakl orqali qo\'shing, login va parol shu yerda ko\'rinib turadi.</p>';
+  }
+  $('sGen').addEventListener('click', () => { $('sPass').value = Core.newPassword(); });
+  $('staffForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = $('sId').value, name = $('sName').value.trim().replace(/\s+/g, ' '), login = $('sLogin').value.trim(), pass = $('sPass').value.trim();
+    const m = $('sMsg');
+    if (!name || !login || !pass) { m.textContent = 'Hamma maydonni to\'ldiring.'; return; }
+    if (!/^[A-Za-z0-9._-]{3,30}$/.test(login)) { m.textContent = 'Login 3-30 ta lotin harf, raqam yoki . _ - belgilardan iborat bo\'lsin.'; return; }
+    if (pass.length < 6) { m.textContent = 'Parol kamida 6 ta belgi bo\'lsin.'; return; }
+    if (Core.loginTaken(login, { staffId: id })) { m.textContent = 'Bu login band. Boshqasini tanlang.'; return; }
+    const list = staff();
+    if (id) Object.assign(list.find(u => u.id === id), { name, email: login, pass });
+    else list.push({ id: Core.uid(), name, email: login, pass, createdAt: Date.now(), lastLogin: null });
+    Core.write(K.staff, list); resetStaffForm(); renderStaff(); Shell.toast(id ? 'Xodim yangilandi' : 'Xodim qo\'shildi', 'success');
+  });
+  $('sCancel').addEventListener('click', resetStaffForm);
+
+  /* O'quvchi hisoblari */
+  function renderStudents() {
+    const q = Core.norm($('stSearch').value), acc = Core.students();
+    const rows = Object.keys(acc).map(l => ({ login: l, ...acc[l] }))
+      .filter(a => Core.norm(Core.fullName(a) + ' ' + a.className + ' ' + a.login).includes(q))
+      .sort((a, b) => String(a.className).localeCompare(b.className, 'uz') || Core.fullName(a).localeCompare(Core.fullName(b), 'uz'));
+    $('stCount').textContent = rows.length + ' ta';
+    $('stBody').innerHTML = rows.map(a => `<tr class="hover:bg-blue-50/40">
+      <td class="px-5 py-3 font-bold">${esc(Core.fullName(a))}</td><td class="px-5 py-3 text-gray-500">${esc(a.className)}</td>
+      <td class="px-5 py-3 secret text-blue-700">${esc(a.login)}</td><td class="px-5 py-3 secret text-red-500 font-bold tracking-wider">${esc(a.password)}</td>
+      <td class="px-5 py-3 font-black text-amber-600">${a.points || 0}</td><td class="px-5 py-3 text-gray-500 text-xs">${a.lastLogin ? fmt(a.lastLogin) : '<span class="text-gray-300">kirmagan</span>'}</td>
+      <td class="px-5 py-3 text-right whitespace-nowrap">
+        <button type="button" data-copy-st="${esc(a.login)}" aria-label="Nusxalash" class="text-gray-400 hover:text-gray-700 mr-3"><i class="fa-regular fa-copy"></i></button>
+        <button type="button" data-reset-st="${esc(a.login)}" aria-label="Yangi parol" title="Yangi parol" class="text-amber-500 hover:text-amber-700"><i class="fa-solid fa-key"></i></button></td></tr>`).join('')
+      || '<tr><td colspan="7" class="px-5 py-10 text-center text-gray-400">O\'quvchi topilmadi.</td></tr>';
+  }
+  $('stSearch').addEventListener('input', renderStudents);
+
+  /* Tarix */
+  const roleName = { admin: 'Administrator', staff: 'Xodim', student: "O'quvchi" };
+  function renderLog() {
+    $('logBody').innerHTML = Core.log().map(l => `<tr>
+      <td class="px-5 py-3 text-gray-500 text-xs whitespace-nowrap">${fmt(l.t)}</td>
+      <td class="px-5 py-3 font-bold">${esc(l.name || l.login || '—')} <span class="secret text-xs text-gray-400 font-medium">${l.name ? esc(l.login) : ''}</span></td>
+      <td class="px-5 py-3 text-gray-500">${l.ok ? roleName[l.role] || '' : '—'}</td>
+      <td class="px-5 py-3">${l.ok ? '<span class="text-emerald-600 font-bold"><i class="fa-solid fa-check"></i> Kirdi</span>' : '<span class="text-red-500 font-bold"><i class="fa-solid fa-xmark"></i> Xato parol yoki login</span>'}</td></tr>`).join('')
+      || '<tr><td colspan="4" class="px-5 py-10 text-center text-gray-400">Hali kirish bo\'lmagan.</td></tr>';
+  }
+  $('logClear').addEventListener('click', () => { if (confirm('Kirishlar tarixi o\'chirilsinmi?')) { Core.write(K.log, []); renderLog(); } });
+
+  /* Zaxira */
+  $('exportBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(Core.exportAll())], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'libsys-zaxira-' + Core.localDate() + '.json'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+  $('importFile').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const obj = JSON.parse(r.result);
+        if (!confirm('Hozirgi barcha ma\'lumotlar o\'chib, "' + f.name + '" dagilar bilan almashadi. Davom etasizmi?')) return;
+        Core.importAll(obj); say($('importMsg'), 'Tiklandi. Sahifa yangilanmoqda...', true); setTimeout(() => location.reload(), 900);
+      } catch (err) { say($('importMsg'), err.message || 'Faylni o\'qib bo\'lmadi.'); }
+    };
+    r.readAsText(f); e.target.value = '';
+  });
+
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-edit-staff],[data-del-staff],[data-copy-staff],[data-copy-st],[data-reset-st]'); if (!t) return;
+    const d = t.dataset;
+    if (d.editStaff) {
+      const u = staff().find(x => x.id === d.editStaff);
+      $('sId').value = u.id; $('sName').value = u.name; $('sLogin').value = u.email; $('sPass').value = u.pass;
+      $('staffFormTitle').innerHTML = '<i class="fa-solid fa-user-pen mr-2"></i>Ma\'lumotni tahrirlash'; $('sCancel').classList.remove('hidden');
+      $('sName').focus(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (d.delStaff) {
+      const u = staff().find(x => x.id === d.delStaff);
+      if (confirm(u.name + ' o\'chirilsinmi? U tizimga kira olmaydi.')) { Core.write(K.staff, staff().filter(x => x.id !== u.id)); renderStaff(); }
+    } else if (d.copyStaff) {
+      const u = staff().find(x => x.id === d.copyStaff); Shell.copy('Login: ' + u.email + '\nParol: ' + u.pass);
+    } else if (d.copySt) {
+      Shell.copy('Login: ' + d.copySt + '\nParol: ' + Core.students()[d.copySt].password);
+    } else if (d.resetSt) {
+      const a = Core.students()[d.resetSt];
+      if (confirm(Core.fullName(a) + ' uchun yangi parol berilsinmi?')) { const pw = Core.setStudentPassword(d.resetSt); renderStudents(); Shell.toast('Yangi parol: ' + pw, 'success'); }
+    }
+  });
+  window.addEventListener('storage', () => { if (tab === 'staff') renderStaff(); if (tab === 'students') renderStudents(); if (tab === 'log') renderLog(); });
+  showTab(tab);
+</script>
+</body>
+</html>

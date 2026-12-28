@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LIB.SYS">
+  <title>Kirish — LIB.SYS</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/auth.css">
+  <link rel="stylesheet" href="assets/css/app-shell.css">
+  <script src="assets/js/core.js"></script>
+  <script defer src="assets/js/app-shell.js"></script>
+</head>
+<body class="login-page" data-page-title="Kirish">
+
+  <section class="stage" aria-hidden="false">
+    <div class="brand">
+      <img src="icons/icon-192.png" alt="">
+      <span class="wordmark">LIB<i>.</i>SYS</span>
+    </div>
+
+    <div class="pitch">
+      <h1>Maktab kutubxonasi bir joyda.</h1>
+      <p>Elektron kitoblar va testlar, qog'oz kitoblarni berish va qaytarish, o'quvchilar hisobi.</p>
+    </div>
+
+    <div class="shelf" id="shelf" aria-hidden="true"></div>
+  </section>
+
+  <main class="panel">
+    <form class="card" id="loginForm" novalidate>
+      <h2>Tizimga kirish</h2>
+      <p class="sub">Login va parolingizni kiriting. Sizga mos bo'lim o'zi ochiladi.</p>
+
+      <div class="error" id="err" role="alert" aria-live="assertive"><i class="fa-solid fa-circle-exclamation" style="margin-top:2px"></i><span id="errText"></span></div>
+
+      <label class="field">
+        <span>Login</span>
+        <span class="input-wrap">
+          <i class="fa-regular fa-user lead"></i>
+          <input id="login" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Loginingiz" required>
+        </span>
+      </label>
+
+      <label class="field">
+        <span>Parol</span>
+        <span class="input-wrap">
+          <i class="fa-solid fa-lock lead"></i>
+          <input id="pass" name="password" type="password" autocomplete="current-password" placeholder="Parolingiz" required>
+          <button type="button" class="eye" id="eye" aria-label="Parolni ko'rsatish"><i class="fa-regular fa-eye"></i></button>
+        </span>
+      </label>
+
+      <label class="remember"><input type="checkbox" id="remember"> Bu qurilmada eslab qolish</label>
+
+      <button class="submit" id="submit" type="submit">Kirish <i class="fa-solid fa-arrow-right"></i></button>
+
+      <p class="hint"><i class="fa-solid fa-circle-info"></i><span>Login va parolni kutubxonachidan oling. Parolni unutsangiz, kutubxonachi yangisini beradi.</span></p>
+    </form>
+  </main>
+
+  <script>
+    (function () {
+      // Allaqachon kirgan bo'lsa — o'z bo'limiga
+      var me = Core.auth.current();
+      if (me) { location.replace(Core.auth.home(me.role)); return; }
+
+      // Kitob javoni
+      var colors = ['#2563eb', '#93c5fd', '#1d4ed8', '#dbeafe', '#3b82f6', '#60a5fa', '#e2ecff', '#1e40af'];
+      var heights = [62, 84, 70, 92, 58, 78, 88, 66, 96, 74, 60, 86, 72, 90, 64, 80, 94, 68, 76, 56];
+      var shelf = document.getElementById('shelf'), html = '';
+      heights.forEach(function (h, i) {
+        var c = i === 6 ? '#f97316' : colors[(i * 3 + 1) % colors.length];
+        html += '<span class="spine' + (i === 6 ? ' pulled' : '') + '" style="--h:' + h + '%;--c:' + c + ';--i:' + i + '"></span>';
+      });
+      shelf.innerHTML = html;
+
+      // Parolni ko'rsatish
+      var pass = document.getElementById('pass'), eye = document.getElementById('eye');
+      eye.addEventListener('click', function () {
+        var show = pass.type === 'password'; pass.type = show ? 'text' : 'password';
+        eye.innerHTML = '<i class="fa-regular fa-eye' + (show ? '-slash' : '') + '"></i>';
+        eye.setAttribute('aria-label', show ? 'Parolni yashirish' : "Parolni ko'rsatish");
+      });
+
+      // Ketma-ket xato urinishlarni cheklash (30 soniya)
+      var LOCK = 'libsys_lock', timer = null;
+      function lockState() { try { return JSON.parse(sessionStorage.getItem(LOCK)) || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } }
+      function saveLock(s) { try { sessionStorage.setItem(LOCK, JSON.stringify(s)); } catch (e) {} }
+      var err = document.getElementById('err'), errText = document.getElementById('errText'), btn = document.getElementById('submit');
+      function showError(msg) {
+        errText.textContent = msg; err.classList.remove('show'); void err.offsetWidth; err.classList.add('show');
+      }
+      function tickLock() {
+        var s = lockState(), left = Math.ceil((s.until - Date.now()) / 1000);
+        if (left > 0) {
+          btn.disabled = true; showError("Juda ko'p urinish. " + left + ' soniyadan keyin qayta urinib ko\'ring.');
+          timer = setTimeout(tickLock, 1000);
+        } else if (btn.disabled) { btn.disabled = false; err.classList.remove('show'); }
+      }
+      tickLock();
+
+      document.getElementById('loginForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var s = lockState(); if (s.until > Date.now()) return;
+        var login = document.getElementById('login').value, p = pass.value;
+        if (!login.trim() || !p) { showError('Login va parolni kiriting.'); return; }
+        var r = Core.auth.login(login, p, document.getElementById('remember').checked);
+        if (r.ok) { location.replace(r.home); return; }
+        s.n = (s.n || 0) + 1;
+        if (s.n >= 5) { s.n = 0; s.until = Date.now() + 30000; saveLock(s); tickLock(); return; }
+        saveLock(s);
+        showError("Login yoki parol noto'g'ri. Qayta urinib ko'ring.");
+        pass.value = ''; pass.focus();
+      });
+    })();
+  </script>
+</body>
+</html>

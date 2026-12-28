@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LIB.SYS">
+  <title>Statistika — LIB.SYS</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/tailwind.css">
+  <link rel="stylesheet" href="assets/css/app-shell.css">
+  <link rel="stylesheet" href="assets/css/lib.css">
+  <script src="assets/js/core.js"></script>
+  <script src="assets/js/shell.js"></script>
+  <script defer src="assets/js/app-shell.js"></script>
+</head>
+<body class="bg-gray-50 flex min-h-screen lg:h-screen overflow-x-hidden lg:overflow-hidden text-gray-800" data-page-title="Statistika">
+
+  <div data-app-sidebar></div>
+
+  <main data-app-main class="flex-1 p-4 sm:p-6 lg:p-10 overflow-y-auto relative">
+    <header class="mb-8 flex flex-col lg:flex-row lg:justify-between lg:items-center gap-4">
+      <div>
+        <h2 class="text-3xl font-black text-gray-800 italic uppercase">Kutubxona tahlili</h2>
+        <p class="text-gray-400 font-bold text-[10px] uppercase tracking-widest mt-1">Fond va o'quvchilar holati</p>
+      </div>
+      <button type="button" id="teachersBtn" class="w-full sm:w-auto bg-white border-2 border-purple-100 p-3 px-6 rounded-[24px] hover:bg-purple-50 transition shadow-sm flex items-center justify-between gap-4">
+        <div class="text-right"><p class="text-[10px] font-black text-purple-400 uppercase">O'qituvchilar</p><p id="t-count" class="text-lg font-black text-purple-600">0 ta</p></div>
+        <div class="bg-purple-600 text-white w-10 h-10 rounded-xl flex items-center justify-center text-lg"><i class="fa-solid fa-chalkboard-user"></i></div>
+      </button>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+      <div class="bg-white p-8 rounded-[36px] border shadow-sm text-center">
+        <h3 class="text-[10px] font-black mb-6 text-gray-400 uppercase tracking-widest">Fond tarkibi (nusxalar)</h3>
+        <div id="donut" class="mx-auto w-44 h-44 rounded-full relative mb-6">
+          <div class="absolute inset-[22px] bg-white rounded-full flex flex-col items-center justify-center"><span id="donut-total" class="text-3xl font-black">0</span><span class="text-[10px] font-bold text-gray-400 uppercase">jami</span></div>
+        </div>
+        <div class="flex justify-around text-xs font-black">
+          <div class="text-blue-600"><i class="fa-solid fa-circle text-[8px]"></i> Badiiy: <span id="b-total">0</span></div>
+          <div class="text-orange-600"><i class="fa-solid fa-circle text-[8px]"></i> Darslik: <span id="d-total">0</span></div>
+        </div>
+      </div>
+
+      <div class="bg-white p-8 rounded-[36px] border shadow-sm lg:col-span-2">
+        <h3 class="text-[10px] font-black mb-4 text-gray-400 uppercase tracking-widest">Hozirda kitob olganlar</h3>
+        <div class="overflow-y-auto overflow-x-auto max-h-[280px] app-table-wrap">
+          <table class="w-full text-left">
+            <thead class="sticky top-0 bg-white border-b text-[9px] font-black text-gray-400 uppercase"><tr><th class="pb-3">Ism</th><th class="pb-3">Kitob</th><th class="pb-3">Muddat</th></tr></thead>
+            <tbody id="debtors-table" class="divide-y text-xs font-bold"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="text-[10px] font-black mb-4 text-gray-400 uppercase tracking-widest">Sinflar faolligi</h3>
+    <div id="class-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-10"></div>
+
+    <h3 class="text-[10px] font-black mb-4 text-gray-400 uppercase tracking-widest">Elektron kutubxona: eng faol o'quvchilar</h3>
+    <div class="bg-white rounded-[28px] border shadow-sm p-6 mb-6" id="e-top"></div>
+  </main>
+
+  <div id="main-modal" class="hidden fixed inset-0 bg-black/60 z-40 items-center justify-center p-6 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-xl rounded-[36px] shadow-2xl overflow-hidden flex flex-col max-h-[75vh]">
+      <div class="p-7 border-b bg-gray-50/60 text-2xl font-black italic" id="modal-title">Ro'yxat</div>
+      <div id="modal-content" class="p-5 overflow-y-auto"></div>
+      <button type="button" id="modalClose" class="m-5 p-4 bg-gray-100 rounded-2xl font-bold hover:bg-gray-200">Yopish</button>
+    </div>
+  </div>
+
+  <aside id="history-panel" class="hidden fixed inset-y-0 right-0 w-[min(100vw,26rem)] bg-white shadow-[-20px_0_80px_rgba(0,0,0,0.15)] z-50 p-8 flex-col border-l">
+    <div class="flex justify-between items-center mb-6">
+      <button type="button" id="historyClose" aria-label="Yopish" class="bg-gray-50 w-12 h-12 rounded-2xl text-gray-400 hover:text-gray-800 transition"><i class="fa-solid fa-xmark"></i></button>
+      <div class="text-right"><h4 id="h-name" class="text-xl font-black italic">F.I.SH</h4><p class="text-[9px] font-black text-blue-500 uppercase tracking-widest">O'qish tahlili</p></div>
+    </div>
+    <div class="grid grid-cols-2 gap-4 mb-6">
+      <div class="bg-blue-50 p-4 rounded-3xl border border-blue-100 text-center"><p class="text-[9px] font-black text-blue-400 uppercase">Hozir qo'lda</p><p id="h-current-count" class="text-2xl font-black text-blue-600">0</p></div>
+      <div class="bg-green-50 p-4 rounded-3xl border border-green-100 text-center"><p class="text-[9px] font-black text-green-500 uppercase">Jami o'qilgan</p><p id="h-read-count" class="text-2xl font-black text-green-600">0</p></div>
+    </div>
+    <div id="h-list" class="space-y-3 overflow-y-auto flex-1 pr-2"></div>
+  </aside>
+
+<script>
+  const ME = Shell.mount('statistika');
+  if (!ME) throw new Error('redirect');
+  const esc = Core.esc, K = Core.K, $ = id => document.getElementById(id);
+  const open = id => { const m = $(id); m.classList.remove('hidden'); m.classList.add('modal-open'); };
+  const close = id => { const m = $(id); m.classList.add('hidden'); m.classList.remove('modal-open'); };
+
+  function render() {
+    const books = Core.read(K.books, []), borrowed = Core.read(K.borrowed, []), classes = Core.read(K.classes, []);
+    const teachers = Core.read(K.teachers, []), today = Core.localDate();
+    let b = 0, d = 0;
+    books.forEach(x => { const q = parseInt(x.quantity, 10) || 0; if (x.type === 'Darslik') d += q; else b += q; });
+    $('b-total').textContent = b; $('d-total').textContent = d; $('donut-total').textContent = b + d;
+    const deg = (b + d) ? Math.round(b / (b + d) * 360) : 0;
+    $('donut').style.background = (b + d) ? `conic-gradient(#3b82f6 0 ${deg}deg, #f97316 ${deg}deg 360deg)` : '#e5e7eb';
+
+    $('debtors-table').innerHTML = borrowed.map(r => {
+      const late = r.deadline < today;
+      return `<tr><td class="py-3"><button type="button" data-person="${esc(r.personId || '')}" data-name="${esc(r.person)}" class="text-left hover:text-blue-600 font-bold">${esc(r.person)}</button></td>
+        <td class="text-blue-600">${esc(r.bookName)}</td><td class="${late ? 'text-red-500' : 'text-gray-400'}">${esc(r.deadline)}${late ? ' (kechikkan)' : ''}</td></tr>`;
+    }).join('') || '<tr><td colspan="3" class="py-6 text-center text-gray-400 font-medium">Hozir qo\'lda kitob yo\'q.</td></tr>';
+    $('t-count').textContent = teachers.length + ' ta';
+
+    const hist = Core.read(K.history, []).filter(h => h.type === 'return');
+    $('class-grid').innerHTML = classes.map(c => {
+      const ids = new Set((c.students || []).map(s => s.id));
+      const cur = borrowed.filter(r => ids.has(r.personId)).length, done = hist.filter(h => ids.has(h.personId)).length;
+      return `<button type="button" data-class="${esc(c.id)}" class="text-left bg-white p-5 rounded-[26px] border shadow-sm hover:border-blue-500 transition">
+        <p class="text-[10px] font-black text-gray-400 uppercase">${esc(c.name)} sinfi · ${ids.size} o'quvchi</p>
+        <p class="text-2xl font-black text-gray-800 mt-2">${cur} <span class="text-[10px] font-normal text-gray-400">qo'lda</span></p>
+        <p class="text-[11px] font-bold text-emerald-600 mt-1">${done} ta qaytarilgan</p></button>`;
+    }).join('') || '<p class="text-gray-400 col-span-full">Hali sinf qo\'shilmagan.</p>';
+
+    const top = Object.values(Core.students()).sort((a, c) => c.points - a.points || c.completed.length - a.completed.length).filter(s => s.points > 0).slice(0, 5);
+    $('e-top').innerHTML = top.map((s, i) => `<div class="flex items-center gap-4 py-2.5 ${i ? 'border-t' : ''}">
+      <span class="w-7 text-center font-black text-gray-400">${i + 1}</span>
+      <div class="flex-1 min-w-0"><p class="font-bold text-sm truncate">${esc(Core.fullName(s))}</p><p class="text-[11px] text-gray-400">${esc(s.className)} · ${s.completed.length} ta kitob</p></div>
+      <span class="font-black text-amber-600 text-sm">${s.points} ball</span></div>`).join('')
+      || '<p class="text-gray-400 text-sm">Hali hech kim ball to\'plamagan. O\'quvchilar elektron kutubxonada test topshirgach, shu yerda ko\'rinadi.</p>';
+  }
+
+  function showList(title, people, color) {
+    $('modal-title').textContent = title;
+    const skin = { blue: ['hover:bg-blue-50 hover:border-blue-200', 'text-blue-300'], purple: ['hover:bg-purple-50 hover:border-purple-200', 'text-purple-300'] }[color];
+    $('modal-content').innerHTML = people.map(p => `<button type="button" data-person="${esc(p.id)}" data-name="${esc(p.name)}" class="w-full text-left flex items-center justify-between p-4 ${skin[0]} rounded-2xl mb-2 border border-transparent transition">
+      <span class="font-bold text-gray-700">${esc(p.name)}</span><i class="fa-solid fa-chevron-right ${skin[1]} text-xs"></i></button>`).join('') || '<p class="text-gray-400 p-4">Ro\'yxat bo\'sh.</p>';
+    open('main-modal');
+  }
+
+  function showPerson(id, name) {
+    const borrowed = Core.read(K.borrowed, []), hist = Core.read(K.history, []);
+    const mine = r => id ? r.personId === id : r.person === name;
+    const now = borrowed.filter(mine), done = hist.filter(h => h.type === 'return' && mine(h));
+    $('h-name').textContent = name; $('h-current-count').textContent = now.length; $('h-read-count').textContent = done.length;
+    $('h-list').innerHTML = now.map(b => `<div class="p-4 bg-blue-50 border-l-4 border-blue-500 rounded-r-2xl shadow-sm">
+        <p class="text-[9px] font-black text-blue-600 uppercase">Hozir o'qimoqda</p><p class="font-bold text-gray-800 text-sm">${esc(b.bookName)}</p>
+        <p class="text-[10px] text-gray-400 mt-1">Olingan: ${esc(b.date)} · Muddat: ${esc(b.deadline)}</p></div>`).join('') +
+      done.slice().reverse().map(h => `<div class="p-4 bg-green-50 border-l-4 border-green-500 rounded-r-2xl shadow-sm">
+        <p class="text-[9px] font-black text-green-600 uppercase">Qaytarilgan</p><p class="font-bold text-gray-800 text-sm">${esc(h.bookName)}</p>
+        <p class="text-[10px] text-gray-400 mt-1">Olingan: ${esc(h.givenDate)} · Qaytarilgan: ${esc(h.returnDate)}</p></div>`).join('')
+      || '<p class="mt-16 text-center text-gray-400 text-sm">Hozircha o\'qish tarixi yo\'q.</p>';
+    const p = $('history-panel'); p.classList.remove('hidden'); p.classList.add('flex');
+  }
+
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-person],[data-class]'); if (!t) return;
+    if (t.dataset.class) {
+      const c = Core.read(K.classes, []).find(x => x.id === t.dataset.class);
+      return showList(c.name + " o'quvchilari", c.students || [], 'blue');
+    }
+    showPerson(t.dataset.person, t.dataset.name);
+  });
+  $('teachersBtn').addEventListener('click', () => showList("O'qituvchilar", Core.read(K.teachers, []), 'purple'));
+  $('modalClose').addEventListener('click', () => close('main-modal'));
+  $('main-modal').addEventListener('click', e => { if (e.target.id === 'main-modal') close('main-modal'); });
+  $('historyClose').addEventListener('click', () => { const p = $('history-panel'); p.classList.add('hidden'); p.classList.remove('flex'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { close('main-modal'); $('historyClose').click(); } });
+  window.addEventListener('storage', render);
+  render();
+</script>
+</body>
+</html>

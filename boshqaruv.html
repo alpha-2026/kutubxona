@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LIB.SYS">
+  <title>Boshqaruv paneli — LIB.SYS</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/tailwind.css">
+  <link rel="stylesheet" href="assets/css/app-shell.css">
+  <link rel="stylesheet" href="assets/css/lib.css">
+  <script src="assets/js/core.js"></script>
+  <script src="assets/js/shell.js"></script>
+  <script defer src="assets/js/app-shell.js"></script>
+</head>
+<body class="bg-gray-50 flex min-h-screen lg:h-screen overflow-x-hidden lg:overflow-hidden text-gray-800" data-page-title="Boshqaruv paneli">
+
+  <div data-app-sidebar></div>
+
+  <main data-app-main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+    <header class="flex flex-col lg:flex-row lg:justify-between lg:items-center mb-8 gap-4 lg:gap-8">
+      <div class="relative flex-1 w-full lg:max-w-xl">
+        <i class="fa-solid fa-magnifying-glass absolute left-4 top-4 text-gray-400"></i>
+        <input type="search" id="global-search" placeholder="Kitob, o'quvchi yoki o'qituvchini qidiring..." autocomplete="off"
+               class="w-full pl-12 pr-4 py-3.5 bg-white border border-gray-200 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 shadow-sm transition-all">
+        <div id="search-results" class="hidden absolute top-16 left-0 w-full bg-white border rounded-2xl shadow-2xl z-50 max-h-96 overflow-y-auto p-2"></div>
+      </div>
+      <div id="current-time" class="text-lg sm:text-xl font-bold text-blue-600 bg-white px-5 py-2 rounded-2xl shadow-sm border border-blue-50 italic self-start lg:self-auto">00:00:00</div>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-5">
+      <div class="bg-white p-6 rounded-[32px] border flex items-center gap-4">
+        <div class="w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-2xl"><i class="fa-solid fa-book"></i></div>
+        <div><p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Kitob turi</p><p class="text-3xl font-black" id="book-types">0</p></div>
+      </div>
+      <div class="bg-white p-6 rounded-[32px] border border-l-4 border-l-blue-600 flex items-center gap-4">
+        <div class="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center text-2xl"><i class="fa-solid fa-layer-group"></i></div>
+        <div><p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Jami nusxa</p><p class="text-3xl font-black" id="total-quantity">0</p></div>
+      </div>
+      <div class="bg-white p-6 rounded-[32px] border flex items-center gap-4">
+        <div class="w-14 h-14 bg-purple-50 text-purple-600 rounded-2xl flex items-center justify-center text-2xl"><i class="fa-solid fa-user-graduate"></i></div>
+        <div><p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">O'quvchilar</p><p class="text-3xl font-black" id="total-students">0</p></div>
+      </div>
+      <div class="bg-white p-6 rounded-[32px] border flex items-center gap-4">
+        <div class="w-14 h-14 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center text-2xl"><i class="fa-solid fa-chalkboard-user"></i></div>
+        <div><p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">O'qituvchilar</p><p class="text-3xl font-black" id="total-teachers">0</p></div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+      <a href="kitob-berish.html" class="bg-white p-5 rounded-[28px] border flex items-center justify-between hover:border-orange-300 transition">
+        <div><p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Hozir qo'lda</p><p class="text-2xl font-black text-orange-500" id="now-borrowed">0</p></div>
+        <i class="fa-solid fa-hand-holding text-orange-300 text-2xl"></i>
+      </a>
+      <a href="statistika.html" class="bg-white p-5 rounded-[28px] border flex items-center justify-between hover:border-red-300 transition">
+        <div><p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Muddati o'tgan</p><p class="text-2xl font-black text-red-500" id="now-overdue">0</p></div>
+        <i class="fa-solid fa-triangle-exclamation text-red-300 text-2xl"></i>
+      </a>
+      <a href="ekutubxona.html" class="bg-white p-5 rounded-[28px] border flex items-center justify-between hover:border-emerald-300 transition">
+        <div><p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Elektron kutubxona</p>
+          <p class="text-sm font-bold text-gray-700 mt-1"><span id="e-books">0</span> kitob · <span id="e-requests" class="text-emerald-600">0</span> yangi so'rov</p></div>
+        <i class="fa-solid fa-laptop text-emerald-300 text-2xl"></i>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="bg-white p-8 rounded-[35px] border shadow-sm border-blue-100 flex flex-col justify-between">
+        <h3 class="text-xl font-bold mb-6 flex items-center gap-2"><i class="fa-solid fa-calendar-check text-blue-600"></i> Kunlik hisobot</h3>
+        <div class="space-y-6">
+          <div class="flex items-center justify-between"><span class="text-gray-500 font-medium">Berilgan kitoblar:</span><span class="text-2xl font-black text-blue-600" id="today-given">0</span></div>
+          <div class="flex items-center justify-between"><span class="text-gray-500 font-medium">Qaytarilgan kitoblar:</span><span class="text-2xl font-black text-green-600" id="today-returned">0</span></div>
+          <div class="pt-4 border-t border-dashed"><p class="text-[11px] text-gray-400 text-center uppercase tracking-widest">Bugungi sana: <span id="report-date"></span></p></div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-2 bg-white p-8 rounded-[35px] border shadow-sm">
+        <h3 class="text-xl font-bold mb-6 flex items-center gap-2 text-amber-600"><i class="fa-solid fa-crown"></i> Eng ko'p o'qilayotgan kitoblar (Top 5)</h3>
+        <div id="top-books-list" class="space-y-3"></div>
+      </div>
+
+      <div class="lg:col-span-3 bg-white p-8 rounded-[35px] border shadow-sm border-red-50">
+        <h3 class="text-xl font-bold mb-6 text-red-600 flex items-center gap-2"><i class="fa-solid fa-clock"></i> Qaytarish muddati yaqinlar</h3>
+        <div id="deadline-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm"></div>
+      </div>
+    </div>
+  </main>
+
+<script>
+  const ME = Shell.mount('boshqaruv');
+  if (!ME) throw new Error('redirect');
+  const esc = Core.esc, K = Core.K, $ = id => document.getElementById(id);
+
+  function update() {
+    const books = Core.read(K.books, []), classes = Core.read(K.classes, []), teachers = Core.read(K.teachers, []);
+    const borrowed = Core.read(K.borrowed, []), history = Core.read(K.history, []);
+    const today = Core.localDate();
+
+    $('book-types').textContent = books.length;
+    $('total-quantity').textContent = books.reduce((s, b) => s + (parseInt(b.quantity, 10) || 0), 0);
+    $('total-students').textContent = classes.reduce((s, c) => s + (c.students || []).length, 0);
+    $('total-teachers').textContent = teachers.length;
+    $('now-borrowed').textContent = borrowed.length;
+    $('now-overdue').textContent = borrowed.filter(r => r.deadline < today).length;
+    $('e-books').textContent = Core.read(K.eBooks, []).length;
+    $('e-requests').textContent = Core.read(K.eRequests, []).length;
+
+    $('report-date').textContent = today;
+    $('today-given').textContent = history.filter(h => h.type === 'give' && h.date === today).length;
+    $('today-returned').textContent = history.filter(h => h.type === 'return' && h.date === today).length;
+
+    const top = books.filter(b => (b.readCount || 0) > 0).sort((a, b) => b.readCount - a.readCount).slice(0, 5);
+    const medal = ['#f5b301', '#9aa5b5', '#c27a3a'];
+    $('top-books-list').innerHTML = top.map((b, i) => `
+      <div class="flex items-center gap-4 p-3 bg-gray-50 rounded-2xl">
+        <span class="font-black text-xl w-8 text-center" style="color:${medal[i] || '#94a3b8'}">${i + 1}</span>
+        <div class="flex-1 min-w-0"><p class="font-bold text-sm text-gray-800 truncate">${esc(b.name)}</p><p class="text-[11px] text-gray-500 truncate">${esc(b.author)}</p></div>
+        <span class="text-xs font-bold text-blue-600 bg-blue-100 px-3 py-1 rounded-full shrink-0">${b.readCount} marta</span>
+      </div>`).join('') || '<p class="text-gray-400 italic">Hali kitob berilmagan. Birinchi berilgan kitobdan keyin shu yerda ko\'rinadi.</p>';
+
+    const due = borrowed.slice().sort((a, b) => String(a.deadline).localeCompare(String(b.deadline))).slice(0, 6);
+    $('deadline-list').innerHTML = due.map(r => {
+      const d = Core.diffDays(today, r.deadline);
+      const [label, cls] = d < 0 ? [Math.abs(d) + ' kun kechikkan', 'bg-red-50 border-red-500 text-red-700'] :
+        d === 0 ? ['Bugun qaytariladi', 'bg-amber-50 border-amber-500 text-amber-700'] :
+        d <= 2 ? [d + ' kun qoldi', 'bg-amber-50 border-amber-500 text-amber-700'] : [d + ' kun qoldi', 'bg-blue-50 border-blue-500 text-blue-700'];
+      return `<div class="flex justify-between items-center p-4 rounded-2xl border-l-4 ${cls}">
+        <div class="truncate mr-2"><p class="font-bold text-gray-800 text-sm truncate">${esc(r.person)}</p><p class="text-[11px] font-medium truncate opacity-80">${esc(r.bookName)}</p></div>
+        <span class="font-black text-xs shrink-0 text-right">${label}<br><span class="font-semibold opacity-70">${esc(r.deadline)}</span></span></div>`;
+    }).join('') || '<p class="text-gray-400 italic col-span-3 text-center">Hozir qo\'lda kitob yo\'q.</p>';
+  }
+
+  // Qidiruv
+  const box = $('search-results');
+  $('global-search').addEventListener('input', e => {
+    const q = Core.norm(e.target.value);
+    if (q.length < 2) { box.classList.add('hidden'); return; }
+    const books = Core.read(K.books, []).filter(b => Core.norm(b.name + ' ' + b.author).includes(q)).slice(0, 8);
+    const studs = [];
+    Core.read(K.classes, []).forEach(c => (c.students || []).forEach(s => { if (Core.norm(s.name).includes(q)) studs.push({ s, c }); }));
+    const teach = Core.read(K.teachers, []).filter(t => Core.norm(t.name + ' ' + t.subject).includes(q)).slice(0, 5);
+    const row = (href, icon, color, text) => `<a href="${href}" class="p-3 flex items-center gap-3 rounded-xl hover:bg-slate-50"><i class="fa-solid ${icon} ${color}"></i><span class="text-sm font-bold">${text}</span></a>`;
+    box.innerHTML =
+      books.map(b => row('kitoblar.html?q=' + encodeURIComponent(b.name), 'fa-book', 'text-blue-500', esc(b.name) + ' <span class="text-gray-400 font-medium">— ' + esc(b.author) + '</span>')).join('') +
+      studs.slice(0, 8).map(x => row('oquvchilar.html?sid=' + encodeURIComponent(x.s.id), 'fa-user-graduate', 'text-purple-500', esc(x.s.name) + ' <span class="text-gray-400 font-medium">(' + esc(x.c.name) + ')</span>')).join('') +
+      teach.map(t => row('oqituvchilar.html?q=' + encodeURIComponent(t.name), 'fa-chalkboard-user', 'text-amber-500', esc(t.name))).join('') ||
+      '<div class="p-4 text-center text-gray-400 text-sm">Hech narsa topilmadi</div>';
+    box.classList.remove('hidden');
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('#global-search, #search-results')) box.classList.add('hidden'); });
+
+  const tick = () => { $('current-time').textContent = new Date().toLocaleTimeString('uz-UZ', { hour12: false }); };
+  tick(); setInterval(tick, 1000);
+  update(); setInterval(update, 10000);
+  window.addEventListener('storage', update);
+</script>
+</body>
+</html>

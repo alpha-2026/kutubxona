@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LIB.SYS">
+  <title>O'quvchilar — LIB.SYS</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/tailwind.css">
+  <link rel="stylesheet" href="assets/css/app-shell.css">
+  <link rel="stylesheet" href="assets/css/lib.css">
+  <script src="assets/js/core.js"></script>
+  <script src="assets/js/shell.js"></script>
+  <script defer src="assets/js/app-shell.js"></script>
+</head>
+<body class="bg-gray-50 flex min-h-screen lg:h-screen overflow-x-hidden lg:overflow-hidden text-gray-800" data-page-title="O'quvchilar">
+
+  <div data-app-sidebar></div>
+
+  <main data-app-main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+    <div class="w-full lg:w-80 bg-white border-r flex flex-col shrink-0 max-h-72 lg:max-h-none">
+      <div class="p-5 border-b flex justify-between items-center bg-gray-50/60">
+        <h3 class="font-black uppercase text-xs tracking-widest text-gray-400">Sinflar</h3>
+        <button type="button" id="addClassBtn" aria-label="Sinf qo'shish" class="text-blue-600 hover:scale-110 transition"><i class="fa-solid fa-circle-plus text-2xl"></i></button>
+      </div>
+      <div id="class-list" class="flex-1 overflow-y-auto p-4 space-y-2"></div>
+    </div>
+
+    <div class="flex-1 flex flex-col overflow-hidden min-w-0">
+      <header class="bg-white border-b px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shrink-0">
+        <div>
+          <h2 id="current-class-title" class="text-2xl font-black italic text-blue-600">Sinfni tanlang</h2>
+          <p class="text-[10px] font-bold text-gray-400 uppercase mt-1">O'quvchilar va elektron kutubxona hisoblari</p>
+        </div>
+        <button type="button" id="addStudentBtn" class="hidden w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl font-bold items-center justify-center gap-2 shadow-lg shadow-blue-100 transition">
+          <i class="fa-solid fa-user-plus"></i> O'quvchi qo'shish
+        </button>
+      </header>
+
+      <div class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+        <div class="bg-white rounded-[28px] border shadow-sm overflow-hidden app-table-wrap">
+          <table class="w-full text-left">
+            <thead>
+              <tr class="bg-gray-50 text-[10px] font-black uppercase text-gray-400 border-b">
+                <th class="px-6 py-4 w-12">#</th>
+                <th class="px-6 py-4">Ism va familiya</th>
+                <th class="px-6 py-4">Login</th>
+                <th class="px-6 py-4">Parol</th>
+                <th class="px-6 py-4 text-right">Amallar</th>
+              </tr>
+            </thead>
+            <tbody id="student-tbody" class="divide-y divide-gray-100 text-sm font-medium"></tbody>
+          </table>
+          <div id="no-students" class="p-16 text-center text-gray-400 hidden"></div>
+        </div>
+        <p class="text-xs text-gray-400 mt-4 max-w-2xl"><i class="fa-solid fa-circle-info"></i> O'quvchi qo'shilganda unga elektron kutubxonaga kirish uchun login va parol avtomatik yaratiladi. O'quvchi faqat elektron kutubxonani ko'radi.</p>
+      </div>
+    </div>
+  </main>
+
+  <div id="classModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 items-center justify-center p-4">
+    <form id="classForm" class="bg-white w-full max-w-sm rounded-[32px] p-8 shadow-2xl app-modal-panel" novalidate>
+      <h3 id="classModalTitle" class="text-xl font-black mb-6">Yangi sinf</h3>
+      <input type="text" id="className" maxlength="20" placeholder="Masalan: 9-A" aria-label="Sinf nomi" class="w-full p-4 bg-gray-50 border rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 font-bold mb-2">
+      <p id="classErr" class="text-red-500 text-xs font-bold h-5"></p>
+      <div class="flex gap-3 mt-4">
+        <button type="button" data-close="classModal" class="flex-1 py-3 bg-gray-100 rounded-xl font-bold hover:bg-gray-200">Bekor qilish</button>
+        <button type="submit" class="flex-1 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700">Saqlash</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="studentModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 items-center justify-center p-4">
+    <form id="studentForm" class="bg-white w-full max-w-sm rounded-[32px] p-8 shadow-2xl app-modal-panel" novalidate>
+      <h3 id="studentModalTitle" class="text-xl font-black mb-6">Yangi o'quvchi</h3>
+      <input type="text" id="studentName" maxlength="80" placeholder="Ism Familiya" aria-label="Ism va familiya" class="w-full p-4 bg-gray-50 border rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 font-bold mb-2">
+      <p id="studentErr" class="text-red-500 text-xs font-bold h-5"></p>
+      <div class="flex gap-3 mt-4">
+        <button type="button" data-close="studentModal" class="flex-1 py-3 bg-gray-100 rounded-xl font-bold hover:bg-gray-200">Bekor qilish</button>
+        <button type="submit" class="flex-1 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700">Saqlash</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="credModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-[32px] p-8 shadow-2xl text-center app-modal-panel">
+      <div class="w-14 h-14 mx-auto mb-4 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center text-2xl"><i class="fa-solid fa-key"></i></div>
+      <h3 class="text-xl font-black mb-1" id="credTitle">Hisob tayyor</h3>
+      <p class="text-sm text-gray-500 mb-5">Shu login va parolni o'quvchiga bering.</p>
+      <div class="text-left bg-slate-50 border border-dashed rounded-2xl p-4 space-y-3 mb-6">
+        <div><p class="text-[10px] font-black uppercase text-gray-400">Login</p><p class="secret font-black text-lg break-all" id="credLogin"></p></div>
+        <div><p class="text-[10px] font-black uppercase text-gray-400">Parol</p><p class="secret font-black text-lg text-red-500 tracking-widest" id="credPass"></p></div>
+      </div>
+      <div class="flex gap-3">
+        <button type="button" id="credCopy" class="flex-1 py-3 bg-gray-100 rounded-xl font-bold hover:bg-gray-200"><i class="fa-regular fa-copy"></i> Nusxa</button>
+        <button type="button" data-close="credModal" class="flex-1 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700">Tayyor</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const ME = Shell.mount('oquvchilar');
+  if (!ME) throw new Error('redirect');
+  const esc = Core.esc, K = Core.K, $ = id => document.getElementById(id);
+  const classes = () => Core.read(K.classes, []);
+  let selId = null, editClassId = null, editStudentId = null, highlight = null;
+
+  const p = new URLSearchParams(location.search);
+  if (p.get('sid')) {
+    highlight = p.get('sid');
+    const c = classes().find(c => (c.students || []).some(s => s.id === highlight));
+    if (c) selId = c.id;
+  }
+
+  const show = id => { const m = $(id); m.classList.remove('hidden'); m.classList.add('modal-open'); };
+  const hide = id => { const m = $(id); m.classList.add('hidden'); m.classList.remove('modal-open'); };
+
+  function renderClasses() {
+    const list = classes();
+    $('class-list').innerHTML = list.map(c => `
+      <div class="class-item group flex items-center justify-between p-4 rounded-2xl cursor-pointer transition ${c.id === selId ? 'bg-blue-500 text-white shadow-lg shadow-blue-100' : 'bg-gray-50 hover:bg-blue-50'}" data-class="${esc(c.id)}" tabindex="0" role="button">
+        <span class="font-black italic">${esc(c.name)} <span class="text-[10px] font-bold not-italic opacity-60 ml-1">${(c.students || []).length}</span></span>
+        <div class="row-actions flex gap-3">
+          <button type="button" data-edit-class="${esc(c.id)}" aria-label="Sinfni tahrirlash" class="text-xs hover:text-blue-300"><i class="fa-solid fa-pen"></i></button>
+          <button type="button" data-del-class="${esc(c.id)}" aria-label="Sinfni o'chirish" class="text-xs hover:text-red-400"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </div>`).join('') || '<p class="text-sm text-gray-400 p-3">Hali sinf yo\'q. Yuqoridagi «+» tugmasi bilan qo\'shing.</p>';
+  }
+
+  function renderStudents() {
+    const c = classes().find(x => x.id === selId), acc = Core.students();
+    $('current-class-title').textContent = c ? c.name + ' sinfi' : 'Sinfni tanlang';
+    $('addStudentBtn').classList.toggle('hidden', !c); $('addStudentBtn').classList.toggle('flex', !!c);
+    const students = c ? (c.students || []) : [];
+    $('student-tbody').innerHTML = students.map((s, i) => {
+      const login = Core.loginBySid(acc, s.id), a = login ? acc[login] : null;
+      return `<tr class="hover:bg-blue-50/50 transition ${s.id === highlight ? 'bg-amber-50' : ''}">
+        <td class="px-6 py-4 text-gray-400 font-bold">${i + 1}</td>
+        <td class="px-6 py-4 text-gray-800 font-bold">${esc(s.name)}</td>
+        <td class="px-6 py-4 secret text-blue-700">${esc(login || '—')}</td>
+        <td class="px-6 py-4 secret text-red-500 font-bold tracking-wider">${esc(a ? a.password : '—')}</td>
+        <td class="px-6 py-4 text-right"><div class="row-actions flex justify-end gap-3">
+          <button type="button" data-copy="${esc(s.id)}" title="Login va parolni nusxalash" aria-label="Nusxalash" class="text-gray-500 hover:scale-125 transition"><i class="fa-regular fa-copy"></i></button>
+          <button type="button" data-reset="${esc(s.id)}" title="Yangi parol berish" aria-label="Yangi parol" class="text-amber-500 hover:scale-125 transition"><i class="fa-solid fa-key"></i></button>
+          <button type="button" data-edit-student="${esc(s.id)}" aria-label="Tahrirlash" class="text-blue-500 hover:scale-125 transition"><i class="fa-solid fa-user-pen"></i></button>
+          <button type="button" data-del-student="${esc(s.id)}" aria-label="O'chirish" class="text-red-500 hover:scale-125 transition"><i class="fa-solid fa-user-minus"></i></button>
+        </div></td></tr>`;
+    }).join('');
+    const empty = $('no-students');
+    empty.classList.toggle('hidden', students.length > 0);
+    empty.textContent = c ? 'Bu sinfda o\'quvchi yo\'q. «O\'quvchi qo\'shish» tugmasini bosing.' : 'Chapdan sinfni tanlang.';
+  }
+  const renderAll = () => { renderClasses(); renderStudents(); };
+
+  function showCred(title, login, pass) {
+    $('credTitle').textContent = title; $('credLogin').textContent = login; $('credPass').textContent = pass; show('credModal');
+  }
+
+  /* Sinf */
+  function openClass(id) {
+    editClassId = id; const c = classes().find(x => x.id === id);
+    $('classModalTitle').textContent = c ? 'Sinfni tahrirlash' : 'Yangi sinf';
+    $('className').value = c ? c.name : ''; $('classErr').textContent = ''; show('classModal'); $('className').focus();
+  }
+  $('classForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('className').value.trim().toUpperCase();
+    if (!name) { $('classErr').textContent = 'Sinf nomini kiriting.'; return; }
+    const list = classes();
+    if (list.some(c => c.id !== editClassId && Core.norm(c.name) === Core.norm(name))) { $('classErr').textContent = 'Bunday sinf allaqachon bor.'; return; }
+    if (editClassId) list.find(c => c.id === editClassId).name = name;
+    else { const c = { id: Core.uid(), name, students: [] }; list.push(c); selId = c.id; }
+    Core.write(K.classes, list); Core.syncStudents(); hide('classModal'); renderAll();
+  });
+
+  /* O'quvchi */
+  function openStudent(id) {
+    editStudentId = id; const c = classes().find(x => x.id === selId), s = id && c.students.find(x => x.id === id);
+    $('studentModalTitle').textContent = s ? "O'quvchini tahrirlash" : "Yangi o'quvchi";
+    $('studentName').value = s ? s.name : ''; $('studentErr').textContent = ''; show('studentModal'); $('studentName').focus();
+  }
+  $('studentForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('studentName').value.trim().replace(/\s+/g, ' ');
+    if (name.split(' ').length < 2) { $('studentErr').textContent = 'Ism va familiyani kiriting.'; return; }
+    const list = classes(), c = list.find(x => x.id === selId);
+    if (editStudentId) {
+      c.students.find(s => s.id === editStudentId).name = name;
+      Core.write(K.classes, list); Core.syncStudents();
+      // qo'ldagi kitoblardagi ismni ham yangilaymiz
+      const br = Core.read(K.borrowed, []); br.forEach(r => { if (r.personId === editStudentId) r.person = name; }); Core.write(K.borrowed, br);
+      hide('studentModal'); renderAll(); Shell.toast("O'quvchi yangilandi", 'success');
+    } else {
+      const s = { id: Core.uid(), name }; c.students.push(s);
+      Core.write(K.classes, list); Core.syncStudents();
+      hide('studentModal'); renderAll();
+      const acc = Core.students(), login = Core.loginBySid(acc, s.id);
+      showCred(name, login, acc[login].password);
+    }
+  });
+
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-class],[data-edit-class],[data-del-class],[data-edit-student],[data-del-student],[data-reset],[data-copy],[data-close]');
+    if (!t) return;
+    const d = t.dataset;
+    if (d.close) return hide(d.close);
+    if (d.editClass) { e.stopPropagation(); return openClass(d.editClass); }
+    if (d.delClass) {
+      e.stopPropagation();
+      const c = classes().find(x => x.id === d.delClass);
+      const ids = (c.students || []).map(s => s.id);
+      if (Core.read(K.borrowed, []).some(r => ids.includes(r.personId))) return Shell.toast('Bu sinf o\'quvchilarida qaytarilmagan kitob bor. Avval kitoblarni qaytarib oling.', 'error');
+      if (confirm('«' + c.name + '» sinfi va undagi ' + ids.length + ' o\'quvchi (hisoblari bilan) o\'chiriladi. Davom etasizmi?')) {
+        Core.deleteClass(c.id); if (selId === c.id) selId = null; renderAll();
+      }
+      return;
+    }
+    if (d.class) { selId = d.class; highlight = null; return renderAll(); }
+    if (d.editStudent) return openStudent(d.editStudent);
+    if (d.delStudent) {
+      const c = classes().find(x => x.id === selId), s = c.students.find(x => x.id === d.delStudent);
+      if (Core.read(K.borrowed, []).some(r => r.personId === s.id)) return Shell.toast('Bu o\'quvchida qaytarilmagan kitob bor.', 'error');
+      if (confirm(s.name + ' o\'chirilsinmi? Elektron kutubxona hisobi va ballari ham o\'chadi.')) { Core.deleteStudent(s.id); renderAll(); Shell.toast("O'quvchi o'chirildi"); }
+      return;
+    }
+    if (d.reset) {
+      const acc = Core.students(), login = Core.loginBySid(acc, d.reset), s = acc[login];
+      if (confirm(Core.fullName(s) + ' uchun yangi parol berilsinmi? Eski parol ishlamay qoladi.')) {
+        const pw = Core.setStudentPassword(login); renderStudents(); showCred(Core.fullName(s), login, pw);
+      }
+      return;
+    }
+    if (d.copy) {
+      const acc = Core.students(), login = Core.loginBySid(acc, d.copy);
+      return Shell.copy('Login: ' + login + '\nParol: ' + acc[login].password);
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') ['classModal', 'studentModal', 'credModal'].forEach(hide);
+    const row = e.target.closest && e.target.closest('[data-class]');
+    if (row && (e.key === 'Enter' || e.key === ' ') && e.target === row) { e.preventDefault(); selId = row.dataset.class; renderAll(); }
+  });
+  $('addClassBtn').addEventListener('click', () => openClass(null));
+  $('addStudentBtn').addEventListener('click', () => openStudent(null));
+  $('credCopy').addEventListener('click', () => Shell.copy('Login: ' + $('credLogin').textContent + '\nParol: ' + $('credPass').textContent));
+  window.addEventListener('storage', renderAll);
+  renderAll();
+</script>
+</body>
+</html>

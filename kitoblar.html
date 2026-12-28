@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LIB.SYS">
+  <title>Kitoblar — LIB.SYS</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/tailwind.css">
+  <link rel="stylesheet" href="assets/css/app-shell.css">
+  <link rel="stylesheet" href="assets/css/lib.css">
+  <script src="assets/js/core.js"></script>
+  <script src="assets/js/shell.js"></script>
+  <script defer src="assets/js/app-shell.js"></script>
+</head>
+<body class="bg-gray-50 flex min-h-screen lg:h-screen overflow-x-hidden lg:overflow-hidden text-gray-800" data-page-title="Kitoblar">
+
+  <div data-app-sidebar></div>
+
+  <main data-app-main class="flex-1 flex flex-col overflow-hidden">
+    <header class="bg-white border-b px-4 sm:px-6 lg:px-8 py-4 lg:py-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 shrink-0">
+      <div class="flex flex-col xl:flex-row xl:items-center gap-4 xl:gap-8 flex-1">
+        <div>
+          <h2 class="text-2xl font-black italic uppercase tracking-tight">Kitoblar fondi</h2>
+          <div class="flex flex-wrap gap-2 mt-2" id="tabs">
+            <button type="button" data-tab="Badiiy" class="px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all">Badiiy</button>
+            <button type="button" data-tab="Darslik" class="px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all">Darsliklar</button>
+          </div>
+        </div>
+        <div class="relative w-full xl:max-w-md">
+          <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+          <input type="search" id="searchInput" placeholder="Kitob nomi yoki muallifi bo'yicha qidirish..."
+                 class="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/30 focus:bg-white transition-all text-sm font-medium">
+        </div>
+      </div>
+      <button type="button" id="addBtn" class="w-full xl:w-auto bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-2xl font-bold flex items-center justify-center gap-2 transition shadow-lg shadow-blue-200">
+        <i class="fa-solid fa-plus"></i> Yangi kitob
+      </button>
+    </header>
+
+    <div class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <div class="bg-white p-7 rounded-[35px] border shadow-sm flex justify-between items-center gap-4">
+          <div>
+            <p class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-2">Badiiy kitoblar fondi</p>
+            <div class="flex items-end gap-3"><span id="badiiy-total" class="text-4xl font-black text-blue-600">0</span><span class="text-xs font-bold text-gray-400 mb-1">jami nusxa</span></div>
+            <p class="text-[11px] font-bold text-blue-400 mt-2">Hozir qo'lda: <span id="badiiy-borrowed" class="font-black">0</span> ta</p>
+          </div>
+          <div class="bg-blue-50 p-4 rounded-2xl text-blue-600 text-2xl"><i class="fa-solid fa-book"></i></div>
+        </div>
+        <div class="bg-white p-7 rounded-[35px] border shadow-sm flex justify-between items-center gap-4">
+          <div>
+            <p class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-2">Darsliklar fondi</p>
+            <div class="flex items-end gap-3"><span id="darslik-total" class="text-4xl font-black text-orange-600">0</span><span class="text-xs font-bold text-gray-400 mb-1">jami nusxa</span></div>
+            <p class="text-[11px] font-bold text-orange-400 mt-2">Hozir qo'lda: <span id="darslik-borrowed" class="font-black">0</span> ta</p>
+          </div>
+          <div class="bg-orange-50 p-4 rounded-2xl text-orange-600 text-2xl"><i class="fa-solid fa-book-open"></i></div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-[32px] shadow-sm border overflow-hidden app-table-wrap">
+        <table class="w-full text-left">
+          <thead>
+            <tr class="bg-gray-50/70 text-gray-400 text-[11px] uppercase tracking-widest border-b">
+              <th class="px-6 sm:px-8 py-5">Kitob nomi</th>
+              <th class="px-6 sm:px-8 py-5">Muallif / Nashriyot</th>
+              <th class="px-6 py-5 text-center">Jami</th>
+              <th class="px-6 py-5 text-center">Mavjud</th>
+              <th class="px-6 sm:px-8 py-5 text-right">Amallar</th>
+            </tr>
+          </thead>
+          <tbody id="books-tbody" class="divide-y divide-gray-100"></tbody>
+        </table>
+        <div id="empty-msg" class="hidden p-16 text-center text-gray-400"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="bookModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 items-center justify-center p-4">
+    <form id="bookForm" class="bg-white w-full max-w-md rounded-[36px] p-6 sm:p-10 shadow-2xl app-modal-panel" novalidate>
+      <h3 class="text-2xl font-black mb-6" id="modalTitle">Yangi kitob</h3>
+      <div class="space-y-4">
+        <label class="block"><span class="text-[10px] font-black uppercase text-gray-400 ml-2">Kitob turi</span>
+          <select id="bookType" class="w-full mt-1 p-4 bg-gray-50 border rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 font-bold text-blue-600">
+            <option value="Badiiy">Badiiy kitob</option>
+            <option value="Darslik">Darslik (maktab darsligi)</option>
+          </select></label>
+        <label class="block"><span class="text-[10px] font-black uppercase text-gray-400 ml-2">Nomi</span>
+          <input type="text" id="bookName" maxlength="120" class="w-full mt-1 p-4 bg-gray-50 border rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 font-medium"></label>
+        <label class="block"><span class="text-[10px] font-black uppercase text-gray-400 ml-2">Muallif yoki nashriyot</span>
+          <input type="text" id="bookAuthor" maxlength="120" class="w-full mt-1 p-4 bg-gray-50 border rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 font-medium"></label>
+        <label class="block"><span class="text-[10px] font-black uppercase text-gray-400 ml-2">Jami nusxa soni</span>
+          <input type="number" id="bookQty" min="1" step="1" class="w-full mt-1 p-4 bg-gray-50 border rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 font-medium"></label>
+        <p id="formErr" class="text-red-500 text-xs font-bold hidden"></p>
+        <div class="flex gap-4 pt-2">
+          <button type="button" id="cancelBtn" class="flex-1 py-4 bg-gray-100 rounded-2xl font-bold transition hover:bg-gray-200">Bekor qilish</button>
+          <button type="submit" class="flex-1 py-4 bg-blue-600 text-white rounded-2xl font-bold shadow-lg shadow-blue-200 transition hover:bg-blue-700">Saqlash</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+<script>
+  const ME = Shell.mount('kitoblar');
+  if (!ME) throw new Error('redirect');
+  const esc = Core.esc, K = Core.K, $ = id => document.getElementById(id);
+  let tab = 'Badiiy', editId = null;
+  const params = new URLSearchParams(location.search);
+  if (params.get('q')) {
+    $('searchInput').value = params.get('q');
+    const hit = Core.read(K.books, []).find(b => b.name === params.get('q'));
+    if (hit) tab = hit.type;
+  }
+
+  const books = () => Core.read(K.books, []);
+
+  function render() {
+    const list = books(), used = Core.borrowedCountByBook(), q = Core.norm($('searchInput').value);
+    document.querySelectorAll('#tabs button').forEach(b => {
+      const on = b.dataset.tab === tab;
+      b.className = 'px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all ' + (on ? 'bg-blue-500 text-white shadow-md shadow-blue-200' : 'bg-gray-100 text-gray-500');
+    });
+    const found = list.filter(b => b.type === tab && Core.norm(b.name + ' ' + b.author).includes(q));
+    $('books-tbody').innerHTML = found.map(b => {
+      const free = (parseInt(b.quantity, 10) || 0) - (used[b.id] || 0);
+      return `<tr class="hover:bg-blue-50/40 transition">
+        <td class="px-6 sm:px-8 py-4 font-bold text-gray-800">${esc(b.name)}</td>
+        <td class="px-6 sm:px-8 py-4 text-gray-500 font-medium">${esc(b.author)}</td>
+        <td class="px-6 py-4 text-center"><span class="bg-white border px-3 py-1 rounded-xl font-black text-gray-700">${b.quantity}</span></td>
+        <td class="px-6 py-4 text-center"><span class="px-3 py-1 rounded-xl font-black ${free > 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-500'}">${free}</span></td>
+        <td class="px-6 sm:px-8 py-4 text-right"><div class="row-actions flex justify-end gap-2">
+          <button type="button" data-edit="${esc(b.id)}" aria-label="Tahrirlash" class="w-10 h-10 text-blue-600 hover:bg-blue-100 rounded-xl transition"><i class="fa-solid fa-pen"></i></button>
+          <button type="button" data-del="${esc(b.id)}" aria-label="O'chirish" class="w-10 h-10 text-red-600 hover:bg-red-100 rounded-xl transition"><i class="fa-solid fa-trash"></i></button>
+        </div></td></tr>`;
+    }).join('');
+    const empty = $('empty-msg');
+    empty.classList.toggle('hidden', found.length > 0);
+    empty.textContent = q ? 'Qidiruv bo\'yicha hech narsa topilmadi.' : 'Bu bo\'limda kitob yo\'q. «Yangi kitob» tugmasi bilan qo\'shing.';
+
+    const s = { Badiiy: [0, 0], Darslik: [0, 0] };
+    list.forEach(b => { const k = b.type === 'Darslik' ? 'Darslik' : 'Badiiy'; s[k][0] += parseInt(b.quantity, 10) || 0; s[k][1] += used[b.id] || 0; });
+    $('badiiy-total').textContent = s.Badiiy[0]; $('badiiy-borrowed').textContent = s.Badiiy[1];
+    $('darslik-total').textContent = s.Darslik[0]; $('darslik-borrowed').textContent = s.Darslik[1];
+  }
+
+  function openModal(b) {
+    editId = b ? b.id : null;
+    $('modalTitle').textContent = b ? 'Kitobni tahrirlash' : 'Yangi kitob';
+    $('bookType').value = b ? b.type : tab;
+    $('bookName').value = b ? b.name : '';
+    $('bookAuthor').value = b ? b.author : '';
+    $('bookQty').value = b ? b.quantity : '';
+    $('formErr').classList.add('hidden');
+    $('bookModal').classList.remove('hidden'); $('bookModal').classList.add('modal-open');
+    $('bookName').focus();
+  }
+  function closeModal() { $('bookModal').classList.add('hidden'); $('bookModal').classList.remove('modal-open'); }
+  function err(msg) { const e = $('formErr'); e.textContent = msg; e.classList.remove('hidden'); }
+
+  $('bookForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const type = $('bookType').value, name = $('bookName').value.trim(), author = $('bookAuthor').value.trim();
+    const qty = parseInt($('bookQty').value, 10);
+    if (!name || !author) return err('Nomi va muallifini kiriting.');
+    if (!(qty >= 1)) return err('Nusxa soni kamida 1 bo\'lishi kerak.');
+    const list = books();
+    if (list.some(b => b.id !== editId && b.type === type && Core.norm(b.name) === Core.norm(name) && Core.norm(b.author) === Core.norm(author)))
+      return err('Bu kitob allaqachon bor. Nusxa sonini o\'zgartirish uchun uni tahrirlang.');
+    if (editId) {
+      const b = list.find(x => x.id === editId), out = Core.borrowedCountByBook()[editId] || 0;
+      if (qty < out) return err('Hozir ' + out + ' nusxa qo\'lda. Jami son bundan kam bo\'lishi mumkin emas.');
+      Object.assign(b, { type, name, author, quantity: qty });
+      // qo'ldagi yozuvlarda nom o'zgargan bo'lsa yangilaymiz
+      const br = Core.read(K.borrowed, []); br.forEach(r => { if (r.bookId === editId) { r.bookName = name; r.bookType = type; } });
+      Core.write(K.borrowed, br);
+    } else {
+      list.push({ id: Core.uid(), type, name, author, quantity: qty, readCount: 0 });
+    }
+    if (!Core.write(K.books, list)) return;
+    closeModal(); tab = type; render(); Shell.toast(editId ? 'Kitob yangilandi' : 'Kitob qo\'shildi', 'success');
+  });
+
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-tab],[data-edit],[data-del]');
+    if (t && t.dataset.tab) { tab = t.dataset.tab; render(); }
+    else if (t && t.dataset.edit) openModal(books().find(b => b.id === t.dataset.edit));
+    else if (t && t.dataset.del) {
+      const b = books().find(x => x.id === t.dataset.del), out = Core.borrowedCountByBook()[t.dataset.del] || 0;
+      if (out) return Shell.toast('«' + b.name + '» kitobining ' + out + ' nusxasi hozir qo\'lda. Avval qaytarib oling.', 'error');
+      if (confirm('«' + b.name + '» kitobini o\'chirasizmi?')) {
+        Core.write(K.books, books().filter(x => x.id !== b.id)); render(); Shell.toast('Kitob o\'chirildi');
+      }
+    }
+  });
+  $('addBtn').addEventListener('click', () => openModal(null));
+  $('cancelBtn').addEventListener('click', closeModal);
+  $('bookModal').addEventListener('click', e => { if (e.target.id === 'bookModal') closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  $('searchInput').addEventListener('input', render);
+  window.addEventListener('storage', render);
+  render();
+</script>
+</body>
+</html>

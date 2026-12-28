@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LIB.SYS">
+  <title>Kitob berish — LIB.SYS</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/tailwind.css">
+  <link rel="stylesheet" href="assets/css/app-shell.css">
+  <link rel="stylesheet" href="assets/css/lib.css">
+  <script src="assets/js/core.js"></script>
+  <script src="assets/js/shell.js"></script>
+  <script defer src="assets/js/app-shell.js"></script>
+</head>
+<body class="bg-gray-50 flex min-h-screen lg:h-screen overflow-x-hidden lg:overflow-hidden text-gray-800" data-page-title="Kitob berish">
+
+  <div data-app-sidebar></div>
+
+  <main data-app-main class="flex-1 p-4 sm:p-6 lg:p-10 overflow-y-auto">
+    <header class="mb-8 flex flex-col lg:flex-row lg:justify-between lg:items-end gap-4">
+      <div>
+        <h2 class="text-3xl font-black italic text-gray-800 uppercase">Kitob topshirish</h2>
+        <div class="flex flex-wrap gap-2 mt-4" id="modeTabs">
+          <button type="button" data-mode="student" class="px-6 py-2 rounded-xl text-xs font-bold uppercase border transition-all">O'quvchiga</button>
+          <button type="button" data-mode="teacher" class="px-6 py-2 rounded-xl text-xs font-bold uppercase border transition-all">O'qituvchiga</button>
+        </div>
+      </div>
+      <div class="text-left lg:text-right">
+        <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Hozir qo'lda:</span>
+        <p class="text-3xl font-black text-orange-500" id="borrowed-count">0</p>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+      <form id="giveForm" class="bg-white p-6 sm:p-10 rounded-[36px] border shadow-sm space-y-6 self-start" novalidate>
+        <div id="student-selects">
+          <span class="text-[10px] font-black uppercase text-gray-400 ml-2">Sinf va o'quvchi</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-1">
+            <select id="sel-class" aria-label="Sinf" class="p-4 bg-gray-50 border rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 font-bold"></select>
+            <select id="sel-student" aria-label="O'quvchi" class="p-4 bg-gray-50 border rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 font-bold"></select>
+          </div>
+        </div>
+        <div id="teacher-selects" class="hidden">
+          <span class="text-[10px] font-black uppercase text-gray-400 ml-2">O'qituvchini tanlang</span>
+          <select id="sel-teacher" aria-label="O'qituvchi" class="w-full mt-1 p-4 bg-gray-50 border rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 font-bold"></select>
+        </div>
+
+        <div class="relative" id="bookBox">
+          <span class="text-[10px] font-black uppercase text-gray-400 ml-2">Kitob turi va nomi</span>
+          <div class="flex flex-col sm:flex-row gap-2 mt-1">
+            <select id="sel-book-type" aria-label="Kitob turi" class="p-4 bg-gray-100 border rounded-2xl font-bold text-xs w-full sm:w-32">
+              <option value="Badiiy">Badiiy</option><option value="Darslik">Darslik</option>
+            </select>
+            <input type="text" id="book-search-input" autocomplete="off" placeholder="Kitob nomini yozing..." aria-label="Kitob nomi" class="flex-1 p-4 bg-gray-50 border rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 font-bold">
+          </div>
+          <div id="search-results-list" class="hidden absolute z-30 w-full max-h-64 overflow-y-auto bg-white border rounded-2xl mt-1 shadow-xl"></div>
+          <p id="picked" class="hidden mt-2 ml-2 text-xs font-bold text-emerald-600"></p>
+        </div>
+
+        <label class="block">
+          <span class="text-[10px] font-black uppercase text-gray-400 ml-2">Muddat (kunlarda)</span>
+          <input type="number" id="inp-days" value="10" min="1" max="180" class="w-full mt-1 p-4 bg-gray-50 border rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 font-bold">
+        </label>
+
+        <p id="formErr" class="text-red-500 text-sm font-bold hidden"></p>
+        <button type="submit" class="w-full py-5 bg-blue-600 text-white rounded-[24px] font-black uppercase tracking-widest hover:bg-blue-700 shadow-xl transition-all">
+          Tasdiqlash <i class="fa-solid fa-check-double ml-2"></i>
+        </button>
+      </form>
+
+      <div class="bg-white p-6 sm:p-10 rounded-[36px] border shadow-sm flex flex-col">
+        <h3 class="font-black mb-6 italic uppercase text-gray-400 text-[12px]">Hozir qo'lda bo'lgan kitoblar</h3>
+        <div id="borrowed-list" class="space-y-4 overflow-y-auto max-h-[70vh] pr-2"></div>
+      </div>
+    </div>
+  </main>
+
+<script>
+  const ME = Shell.mount('kitob-berish');
+  if (!ME) throw new Error('redirect');
+  const esc = Core.esc, K = Core.K, $ = id => document.getElementById(id);
+  let mode = 'student', pickedBook = null;
+
+  function fillSelects() {
+    const classes = Core.read(K.classes, []), teachers = Core.read(K.teachers, []);
+    const cur = $('sel-class').value;
+    $('sel-class').innerHTML = '<option value="">Sinf...</option>' + classes.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+    if (cur) $('sel-class').value = cur;
+    loadStudents();
+    $('sel-teacher').innerHTML = '<option value="">O\'qituvchi ism-familiyasi...</option>' + teachers.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
+  }
+  function loadStudents() {
+    const c = Core.read(K.classes, []).find(x => x.id === $('sel-class').value);
+    $('sel-student').innerHTML = '<option value="">O\'quvchi...</option>' + (c ? c.students : []).map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+  }
+  $('sel-class').addEventListener('change', loadStudents);
+
+  function setMode(m) {
+    mode = m;
+    document.querySelectorAll('#modeTabs button').forEach(b => {
+      b.className = 'px-6 py-2 rounded-xl text-xs font-bold uppercase border transition-all ' + (b.dataset.mode === m ? 'bg-blue-500 text-white border-blue-500' : 'bg-white text-gray-400');
+    });
+    $('student-selects').classList.toggle('hidden', m !== 'student');
+    $('teacher-selects').classList.toggle('hidden', m !== 'teacher');
+  }
+  $('modeTabs').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) setMode(b.dataset.mode); });
+
+  /* Kitob qidiruvi */
+  function search() {
+    const q = Core.norm($('book-search-input').value), type = $('sel-book-type').value, box = $('search-results-list');
+    pickedBook = null; $('picked').classList.add('hidden');
+    if (!q) { box.classList.add('hidden'); return; }
+    const used = Core.borrowedCountByBook();
+    const found = Core.read(K.books, []).filter(b => b.type === type && Core.norm(b.name + ' ' + b.author).includes(q))
+      .map(b => ({ b, free: (parseInt(b.quantity, 10) || 0) - (used[b.id] || 0) })).slice(0, 20);
+    box.innerHTML = found.map(({ b, free }) => free > 0
+      ? `<button type="button" data-pick="${esc(b.id)}" class="block w-full text-left px-4 py-3 border-b last:border-0 hover:bg-blue-50"><span class="font-bold text-sm text-gray-800">${esc(b.name)}</span><span class="block text-[11px] text-gray-500">${esc(b.author)} · <span class="text-blue-500 font-bold">Mavjud: ${free} ta</span></span></button>`
+      : `<div class="px-4 py-3 border-b last:border-0 opacity-60"><span class="font-bold text-sm text-gray-800">${esc(b.name)}</span><span class="block text-[11px] text-red-500 font-bold">Hammasi qo'lda</span></div>`).join('')
+      || '<div class="p-4 text-xs text-gray-400 italic">Mos kitob topilmadi. Boshqa tur (Badiiy/Darslik) ni ham tekshiring.</div>';
+    box.classList.remove('hidden');
+  }
+  $('book-search-input').addEventListener('input', search);
+  $('sel-book-type').addEventListener('change', search);
+  document.addEventListener('click', e => {
+    const p = e.target.closest('[data-pick]');
+    if (p) {
+      pickedBook = p.dataset.pick; const b = Core.read(K.books, []).find(x => x.id === pickedBook);
+      $('book-search-input').value = b.name; $('search-results-list').classList.add('hidden');
+      $('picked').textContent = '✓ Tanlandi: ' + b.name; $('picked').classList.remove('hidden');
+    } else if (!e.target.closest('#bookBox')) $('search-results-list').classList.add('hidden');
+  });
+
+  function formErr(msg) { const e = $('formErr'); e.textContent = msg || ''; e.classList.toggle('hidden', !msg); }
+
+  /* Berish */
+  $('giveForm').addEventListener('submit', e => {
+    e.preventDefault(); formErr('');
+    let personId, person;
+    if (mode === 'student') {
+      personId = $('sel-student').value;
+      const c = Core.read(K.classes, []).find(x => x.id === $('sel-class').value), s = c && c.students.find(x => x.id === personId);
+      person = s && s.name;
+    } else {
+      personId = $('sel-teacher').value;
+      const t = Core.read(K.teachers, []).find(x => x.id === personId); person = t && t.name;
+    }
+    if (!personId) return formErr(mode === 'student' ? 'Sinf va o\'quvchini tanlang.' : 'O\'qituvchini tanlang.');
+    if (!pickedBook) return formErr('Kitobni qidiruv ro\'yxatidan tanlang.');
+    const days = parseInt($('inp-days').value, 10);
+    if (!(days >= 1 && days <= 180)) return formErr('Muddat 1 dan 180 kungacha bo\'lsin.');
+
+    const books = Core.read(K.books, []), borrowed = Core.read(K.borrowed, []);
+    const book = books.find(b => b.id === pickedBook);
+    if (!book) return formErr('Kitob topilmadi.');
+    if ((parseInt(book.quantity, 10) || 0) - borrowed.filter(r => r.bookId === book.id).length < 1) return formErr('Bu kitobning hamma nusxasi qo\'lda.');
+    if (borrowed.some(r => r.bookId === book.id && r.personId === personId)) return formErr(person + ' bu kitobni allaqachon olgan.');
+
+    const today = Core.localDate(), deadline = Core.addDays(today, days);
+    borrowed.push({ id: Core.uid(), personId, person, mode, bookId: book.id, bookName: book.name, bookType: book.type, date: today, deadline });
+    book.readCount = (book.readCount || 0) + 1;
+    const hist = Core.read(K.history, []);
+    hist.push({ type: 'give', date: today, personId, person, mode, bookId: book.id, bookName: book.name, deadline });
+    if (!Core.write(K.books, books) || !Core.write(K.borrowed, borrowed)) return;
+    Core.write(K.history, hist);
+    $('book-search-input').value = ''; pickedBook = null; $('picked').classList.add('hidden');
+    renderBorrowed(); Shell.toast('Kitob topshirildi: ' + person + ' — ' + book.name, 'success');
+  });
+
+  /* Qaytarish */
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-return]'); if (!b) return;
+    const borrowed = Core.read(K.borrowed, []), i = borrowed.findIndex(r => r.id === b.dataset.return);
+    if (i < 0) return;
+    const r = borrowed[i];
+    if (!confirm(r.person + ' «' + r.bookName + '» kitobini qaytardimi?')) return;
+    const today = Core.localDate(), hist = Core.read(K.history, []);
+    hist.push({ type: 'return', date: today, personId: r.personId, person: r.person, mode: r.mode, bookId: r.bookId, bookName: r.bookName, givenDate: r.date, deadline: r.deadline, returnDate: today });
+    borrowed.splice(i, 1);
+    Core.write(K.borrowed, borrowed); Core.write(K.history, hist);
+    renderBorrowed(); Shell.toast('Kitob qaytarib olindi', 'success');
+  });
+
+  function renderBorrowed() {
+    const list = Core.read(K.borrowed, []), today = Core.localDate();
+    $('borrowed-count').textContent = list.length;
+    $('borrowed-list').innerHTML = list.slice().reverse().map(b => {
+      const t = b.mode === 'teacher', late = b.deadline < today, d = Core.diffDays(today, b.deadline);
+      return `<div class="p-5 rounded-3xl border flex justify-between items-center gap-3 ${t ? 'bg-purple-50/60 border-purple-100' : 'bg-gray-50 border-gray-100'}">
+        <div class="min-w-0">
+          <p class="font-black truncate ${t ? 'text-purple-700' : 'text-gray-800'}"><i class="fa-solid ${t ? 'fa-chalkboard-user' : 'fa-user-graduate'} text-xs mr-1 opacity-60"></i>${esc(b.person)}</p>
+          <p class="text-xs font-bold text-blue-600 truncate">${esc(b.bookName)}</p>
+          <div class="flex flex-wrap gap-2 mt-2 text-[10px] font-bold">
+            <span class="px-2 py-1 bg-white border rounded">Olingan: ${esc(b.date)}</span>
+            <span class="px-2 py-1 border rounded ${late ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'}">${late ? Math.abs(d) + ' kun kechikkan' : 'Muddat: ' + esc(b.deadline)}</span>
+          </div>
+        </div>
+        <button type="button" data-return="${esc(b.id)}" class="text-[10px] font-black bg-white border px-4 py-2 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition uppercase shrink-0">Qaytarish</button>
+      </div>`;
+    }).join('') || '<p class="text-gray-400 italic text-sm">Hozir qo\'lda kitob yo\'q.</p>';
+  }
+
+  setMode('student'); fillSelects(); renderBorrowed();
+  window.addEventListener('storage', () => { fillSelects(); renderBorrowed(); });
+</script>
+</body>
+</html>

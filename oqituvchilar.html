@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LIB.SYS">
+  <title>O'qituvchilar — LIB.SYS</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/tailwind.css">
+  <link rel="stylesheet" href="assets/css/app-shell.css">
+  <link rel="stylesheet" href="assets/css/lib.css">
+  <script src="assets/js/core.js"></script>
+  <script src="assets/js/shell.js"></script>
+  <script defer src="assets/js/app-shell.js"></script>
+</head>
+<body class="bg-gray-50 flex min-h-screen lg:h-screen overflow-x-hidden lg:overflow-hidden text-gray-800" data-page-title="O'qituvchilar">
+
+  <div data-app-sidebar></div>
+
+  <main data-app-main class="flex-1 flex flex-col overflow-hidden">
+    <header class="bg-white border-b px-4 sm:px-6 lg:px-10 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 shrink-0">
+      <div>
+        <h2 class="text-2xl font-black italic text-gray-800">O'qituvchilar tarkibi</h2>
+        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">Kitob olishi mumkin bo'lgan xodimlar</p>
+      </div>
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full lg:w-auto">
+        <input type="search" id="searchTeacher" placeholder="Ism yoki fan bo'yicha..." class="px-5 py-2.5 bg-gray-100 border-none rounded-xl outline-none focus:ring-2 focus:ring-blue-500 w-full sm:w-64 transition-all text-sm font-medium">
+        <button type="button" id="addBtn" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-blue-100 transition">
+          <i class="fa-solid fa-plus"></i> Yangi o'qituvchi
+        </button>
+      </div>
+    </header>
+
+    <div class="flex-1 p-4 sm:p-6 lg:p-10 overflow-y-auto">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="teacher-grid"></div>
+      <p id="empty" class="hidden text-center text-gray-400 py-16"></p>
+    </div>
+  </main>
+
+  <div id="teacherModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 items-center justify-center p-4">
+    <form id="teacherForm" class="bg-white w-full max-w-md rounded-[36px] p-6 sm:p-10 shadow-2xl app-modal-panel" novalidate>
+      <h3 id="modalTitle" class="text-2xl font-black mb-6">Yangi o'qituvchi</h3>
+      <div class="space-y-4">
+        <input type="text" id="tName" maxlength="80" placeholder="Ism Familiya" aria-label="Ism familiya" class="w-full p-4 bg-gray-50 border rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 font-bold">
+        <input type="text" id="tSubject" maxlength="60" placeholder="Qaysi fandan dars beradi? (Matematika...)" aria-label="Fan" class="w-full p-4 bg-gray-50 border rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 font-bold">
+        <select id="tRole" aria-label="Lavozim" class="w-full p-4 bg-gray-50 border rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 font-bold">
+          <option value="Fan o'qituvchisi">Fan o'qituvchisi</option>
+          <option value="Sinf rahbari">Sinf rahbari</option>
+          <option value="Kafedra mudiri">Kafedra mudiri</option>
+        </select>
+        <p id="formErr" class="text-red-500 text-xs font-bold h-4"></p>
+        <div class="flex gap-4 pt-2">
+          <button type="button" id="cancelBtn" class="flex-1 py-4 bg-gray-100 rounded-2xl font-bold hover:bg-gray-200 transition">Bekor qilish</button>
+          <button type="submit" class="flex-1 py-4 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 transition">Saqlash</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+<script>
+  const ME = Shell.mount('oqituvchilar');
+  if (!ME) throw new Error('redirect');
+  const esc = Core.esc, K = Core.K, $ = id => document.getElementById(id);
+  const teachers = () => Core.read(K.teachers, []);
+  let editId = null;
+  const qp = new URLSearchParams(location.search).get('q'); if (qp) $('searchTeacher').value = qp;
+
+  function render() {
+    const q = Core.norm($('searchTeacher').value), out = Core.read(K.borrowed, []);
+    const list = teachers().filter(t => Core.norm(t.name + ' ' + t.subject).includes(q));
+    $('teacher-grid').innerHTML = list.map(t => {
+      const n = out.filter(r => r.personId === t.id).length;
+      return `<div class="card-hover bg-white p-6 rounded-[32px] border shadow-sm hover:shadow-xl transition relative overflow-hidden">
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600 text-2xl shrink-0"><i class="fa-solid fa-chalkboard-user"></i></div>
+          <div class="min-w-0"><h4 class="font-black text-gray-800 text-lg leading-tight truncate">${esc(t.name)}</h4>
+            <span class="text-xs font-bold text-blue-500">${esc(t.subject)}</span></div>
+        </div>
+        <div class="mt-6 flex items-center justify-between border-t pt-4 gap-2">
+          <span class="text-[10px] font-black bg-gray-100 px-3 py-1 rounded-full text-gray-500 uppercase">${esc(t.role)}</span>
+          ${n ? `<span class="text-[10px] font-black bg-orange-100 text-orange-600 px-3 py-1 rounded-full">${n} kitob qo'lda</span>` : ''}
+          <div class="row-actions flex gap-2 ml-auto">
+            <button type="button" data-edit="${esc(t.id)}" aria-label="Tahrirlash" class="w-8 h-8 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-600 hover:text-white transition"><i class="fa-solid fa-pen text-xs"></i></button>
+            <button type="button" data-del="${esc(t.id)}" aria-label="O'chirish" class="w-8 h-8 bg-red-50 text-red-600 rounded-lg hover:bg-red-600 hover:text-white transition"><i class="fa-solid fa-trash text-xs"></i></button>
+          </div>
+        </div></div>`;
+    }).join('');
+    const e = $('empty'); e.classList.toggle('hidden', list.length > 0);
+    e.textContent = q ? 'Hech kim topilmadi.' : 'Hali o\'qituvchi qo\'shilmagan. «Yangi o\'qituvchi» tugmasini bosing.';
+  }
+
+  function open(id) {
+    editId = id; const t = id && teachers().find(x => x.id === id);
+    $('modalTitle').textContent = t ? "O'qituvchini tahrirlash" : "Yangi o'qituvchi";
+    $('tName').value = t ? t.name : ''; $('tSubject').value = t ? t.subject : ''; $('tRole').value = t ? t.role : "Fan o'qituvchisi";
+    $('formErr').textContent = ''; $('teacherModal').classList.remove('hidden'); $('teacherModal').classList.add('modal-open'); $('tName').focus();
+  }
+  function close() { $('teacherModal').classList.add('hidden'); $('teacherModal').classList.remove('modal-open'); }
+
+  $('teacherForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('tName').value.trim().replace(/\s+/g, ' '), subject = $('tSubject').value.trim(), role = $('tRole').value;
+    if (!name || !subject) { $('formErr').textContent = 'Ism va fanni kiriting.'; return; }
+    const list = teachers();
+    if (editId) {
+      Object.assign(list.find(t => t.id === editId), { name, subject, role });
+      const br = Core.read(K.borrowed, []); br.forEach(r => { if (r.personId === editId) r.person = name; }); Core.write(K.borrowed, br);
+    } else list.push({ id: Core.uid(), name, subject, role });
+    Core.write(K.teachers, list); close(); render(); Shell.toast('Saqlandi', 'success');
+  });
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-edit],[data-del]'); if (!t) return;
+    if (t.dataset.edit) return open(t.dataset.edit);
+    const x = teachers().find(y => y.id === t.dataset.del);
+    if (Core.read(K.borrowed, []).some(r => r.personId === x.id)) return Shell.toast('Bu o\'qituvchida qaytarilmagan kitob bor.', 'error');
+    if (confirm(x.name + ' ro\'yxatdan o\'chirilsinmi?')) { Core.write(K.teachers, teachers().filter(y => y.id !== x.id)); render(); }
+  });
+  $('addBtn').addEventListener('click', () => open(null));
+  $('cancelBtn').addEventListener('click', close);
+  $('teacherModal').addEventListener('click', e => { if (e.target.id === 'teacherModal') close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  $('searchTeacher').addEventListener('input', render);
+  window.addEventListener('storage', render);
+  render();
+</script>
+</body>
+</html>

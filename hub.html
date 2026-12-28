@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LIB.SYS">
+  <title>Bosh menyu — LIB.SYS</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/auth.css">
+  <link rel="stylesheet" href="assets/css/app-shell.css">
+  <script src="assets/js/core.js"></script>
+  <script defer src="assets/js/app-shell.js"></script>
+</head>
+<body class="hub-page" data-page-title="Bosh menyu">
+
+  <header class="hub-bar">
+    <div class="brand"><img src="icons/icon-192.png" alt="" style="width:42px;height:42px;border-radius:13px"><span class="wordmark">LIB<i>.</i>SYS</span></div>
+    <div class="who">
+      <div class="who-chip">
+        <span class="who-avatar" id="avatar">A</span>
+        <span class="who-text"><strong id="uname">Administrator</strong><small id="urole">Administrator</small></span>
+      </div>
+      <button class="out" id="logout" type="button"><i class="fa-solid fa-right-from-bracket"></i><span>Chiqish</span></button>
+    </div>
+  </header>
+
+  <main class="hub-main">
+    <div class="hub-head">
+      <h1 id="greet">Qayerga kiramiz?</h1>
+      <p>Ikkita bo'limdan birini tanlang.</p>
+    </div>
+
+    <div class="notice" id="defaultPassNotice" hidden>
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <span>Hozir standart admin paroli ishlatilmoqda. <a href="sozlamalar.html">Sozlamalarda</a> o'zgartiring.</span>
+    </div>
+
+    <div class="choices">
+      <a class="choice" href="ekutubxona.html" data-tilt>
+        <span class="choice-icon"><i class="fa-solid fa-book-open-reader"></i></span>
+        <h2>Elektron kutubxona</h2>
+        <p>PDF kitoblar, mutolaa taymeri, testlar, o'quvchilar reytingi va «Yosh kitobxon» tanlovi.</p>
+        <ul class="facts">
+          <li><b id="f-ebooks">0</b> elektron kitob</li>
+          <li class="warn"><b id="f-requests">0</b> o'qish so'rovi kutmoqda</li>
+        </ul>
+        <span class="open">Ochish <i class="fa-solid fa-arrow-right"></i></span>
+      </a>
+
+      <a class="choice orange" href="boshqaruv.html" data-tilt>
+        <span class="choice-icon"><i class="fa-solid fa-landmark"></i></span>
+        <h2>Kutubxona boshqaruvi</h2>
+        <p>Qog'oz kitoblar fondi, kitob berish va qaytarish, sinflar, o'quvchilar va o'qituvchilar.</p>
+        <ul class="facts">
+          <li><b id="f-copies">0</b> nusxa fondda, <b id="f-borrowed">0</b> tasi qo'lda</li>
+          <li class="warn"><b id="f-overdue">0</b> ta muddati o'tgan</li>
+        </ul>
+        <span class="open">Ochish <i class="fa-solid fa-arrow-right"></i></span>
+      </a>
+    </div>
+
+    <div class="hub-foot" id="foot"></div>
+  </main>
+
+  <script>
+    (function () {
+      var me = Core.auth.require(['admin', 'staff']);
+      if (!me) return;
+      var esc = Core.esc, $ = function (id) { return document.getElementById(id); };
+
+      $('avatar').textContent = (me.name || '?')[0].toUpperCase();
+      $('uname').textContent = me.name;
+      $('urole').textContent = me.role === 'admin' ? 'Administrator' : 'Xodim';
+      $('greet').textContent = 'Salom, ' + (me.role === 'admin' ? 'administrator' : me.name.split(' ')[0]) + '. Qayerga kiramiz?';
+      $('logout').addEventListener('click', function () { Core.auth.logout(); });
+
+      var s = Core.summary();
+      var map = { 'f-ebooks': s.eBooks, 'f-requests': s.requests, 'f-copies': s.copies, 'f-borrowed': s.borrowed, 'f-overdue': s.overdue };
+      Object.keys(map).forEach(function (id) { $(id).textContent = map[id]; });
+
+      var foot = $('foot');
+      if (me.role === 'admin') {
+        foot.innerHTML = '<a class="pill-link" href="sozlamalar.html"><i class="fa-solid fa-gear"></i> Sozlamalar va foydalanuvchilar</a>' +
+          '<span>' + s.staff + ' xodim · ' + s.students + " o'quvchi hisobi</span>";
+        if (Core.isDefaultAdmin()) $('defaultPassNotice').hidden = false;
+      } else {
+        foot.innerHTML = '<span><i class="fa-solid fa-lock"></i> Xodim rejimi: sozlamalar va parollar yopiq.</span>';
+      }
+
+      // Kursor ostida yengil qiyalik (sensorli ekranlarda va "harakatni kamaytirish"da o'chiq)
+      if (!matchMedia('(hover: none)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll('[data-tilt]').forEach(function (el) {
+          el.addEventListener('mousemove', function (e) {
+            var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+            el.style.transform = 'translateY(-6px) perspective(900px) rotateY(' + (x * 5) + 'deg) rotateX(' + (-y * 4) + 'deg)';
+          });
+          el.addEventListener('mouseleave', function () { el.style.transform = ''; });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
